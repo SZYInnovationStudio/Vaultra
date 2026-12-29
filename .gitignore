@@ -52,3 +52,12 @@ app.*.map.json
 *.vaultra
 *.db
 *.db-*
+*.p12
+*.pfx
+*.pem
+*.dpapi
+*.keystore
+*.jks
+key.properties
+*.key
+.env

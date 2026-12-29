@@ -73,18 +73,20 @@ Future<SecretKey> _derive(String password, List<int> salt) async {
 
 /// Plaintext keys stay within the input and cryptographic boundaries.
 class SecretService {
-  SecretService._(this._installationKey);
+  SecretService._(this._installationKey, this.newInstallation);
+  final bool newInstallation;
   final SecretKey _installationKey;
 
   static Future<SecretService> connect(Safe safe, {required bool empty}) async {
     var data = await safe.read('installation.v1');
+    final created = data == null;
     if (data == null) {
       if (!empty) throw Issue.storage;
       data = base64Encode(randomBytes(32));
       await safe.write('installation.v1', data);
       if (await safe.read('installation.v1') != data) throw Issue.storage;
     }
-    return SecretService._(SecretKey(base64Decode(data)));
+    return SecretService._(SecretKey(base64Decode(data)), created);
   }
 
   Future<String> protect(String id, String input) =>

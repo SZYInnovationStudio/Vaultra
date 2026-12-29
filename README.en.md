@@ -10,10 +10,22 @@ Vaultra is an offline two-factor authenticator for Windows and Android by **SZY 
 
 | Platform | Requirements | Installation |
 | --- | --- | --- |
-| Windows x64 | Windows 10 version 1809 or later | Extract the entire Windows ZIP and run `vaultra.exe`. Keep the DLLs and the `data` folder alongside it. |
-| Android | Android 8.0 or later | Open the APK on your device. Packages ending in `-android-test.apk` use a debug signing certificate and are for testing only. |
+| Windows x64 | Windows 10 version 1809 or later | Run the installer ending in `-windows-amd64-setup.exe` for the current user, or extract the full `-windows-amd64-portable.zip` archive and run `vaultra.exe`. |
+| Android | Android 8.0 or later | Open the package ending in `-android.apk` on your device and follow the system prompts. |
+
+**Migrating from earlier Android builds**　Version 1.3.0 introduces a dedicated release signing certificate. Debug-signed builds from 1.2.0 and earlier cannot be upgraded in place. Export an encrypted backup in the old app and store it outside the app directory. Verify that you can recover the accounts on another trusted device with your backup password. Keep the recovery codes provided by each service. Only then uninstall the old app, install the new version and restore your backup. Uninstalling removes local accounts.
 
 The interface is available in Simplified Chinese, Traditional Chinese and English. Before switching devices, export an encrypted backup and keep its password somewhere safe.
+
+## First-time setup and updates
+
+Choose your appearance, set up app lock and preferences, then add an account or restore a backup. Go back, skip a step or go straight to the dashboard. Saved choices take effect immediately. Unconfigured options keep their defaults. Interrupted setup resumes at the last step. Existing installations bypass setup on upgrade.
+
+Open **About** to check GitHub manually or enable **Check automatically**, which is off by default. Automatic checks run at most once every 12 hours while the app is open and unlocked. The default channel offers stable releases. You can include prereleases, postpone an update, skip a version or cancel a download. Update requests expose the IP address and app version to GitHub. They contain no accounts, secrets or codes. TOTP works offline.
+
+- Before installing, Vaultra verifies the Ed25519 signature on the update manifest, target platform, version, size and SHA256. Invalid or missing signatures prevent in-app installation. The Windows installer does not yet have an Authenticode publisher signature. Windows may display a warning on first download.
+- The Windows installer defaults to `%LOCALAPPDATA%\Programs\Vaultra`. After confirmation it waits for the app to exit, upgrades it and relaunches it. Uninstalling preserves application data. Portable users can save the ZIP, exit and extract it into a new folder. Both distributions use the same app data for a given Windows user.
+- On Android, confirm a download and launch the system installer. If asked to allow installations from Vaultra, grant access, return and tap **Install update** again. You can also download directly from GitHub and verify the source.
 
 ## Getting started
 
@@ -62,19 +74,23 @@ Both platforms share the Flutter interface, TOTP implementation, data model and 
 | Windows x64 | Windows 10 version 1809 or later, Visual Studio 2022 with Desktop development with C++, CMake, Windows SDK and MSVC v143 ATL |
 | Android | Package `cn.szystudio.vaultra`, minimum API 26, target API 36, JDK 21, Android SDK 36 and NDK 28.2.13676358 |
 
-Run these commands from the project root. Choose the final build command for your target. Build the Windows app on Windows.
+Use PowerShell 7.4 or later on Windows. Set `JAVA_HOME` and `ANDROID_HOME`, and put Flutter, the JDK and OpenSSL 3 on PATH. Run these commands from the project root after setting up your keys.
 
-```sh
+```powershell
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --build-filter=lib/data/database.g.dart
 flutter analyze
 flutter test
-flutter build windows --release
-flutter build apk --release
+flutter build windows --release --no-pub
+pwsh -File tool/signing.ps1 -Action Android
+pwsh -File tool/package.ps1
 ```
 
-Distribute the entire `build/windows/x64/runner/Release` directory. If the target machine lacks the runtime, install the Microsoft Visual C++ x64 Redistributable. The Android output is `build/app/outputs/flutter-apk/app-release.apk`. Without a distribution key, the release build uses the local Android debug certificate and is for testing only. For distribution, set `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `android/key.properties`. Keep this file out of version control and back up your signing key securely.
+- Only a new distributor should run `pwsh -File tool/signing.ps1 -Action Init` once. Pin the resulting update public key in `lib/data/update_service.dart`. For an independent distribution, change the repository, package name and installer AppId as well. Existing publishers must restore their original keys. Android release builds fail without signing credentials. Use `flutter run` for development. Alternatively configure `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in local `android/key.properties` and run `flutter build apk --release`.
+- Private material lives outside the project in `%LOCALAPPDATA%\SZYInnovationStudio\VaultraKeys`. Access is restricted to the current user and Windows DPAPI protects the passwords. Copying this folder alone is insufficient for recovery on another computer. Run `pwsh -File tool/key-recovery.ps1 -Action Export -File X:\VaultraKeys.enc` on protected offline storage. Enter a separate long passphrase at the prompt and keep it separately. To recover into a new key directory, replace `Export` with `Restore`. Use `-Directory` to override the location. Never commit private keys or passwords.
+- Keep all of `build/windows/x64/runner/Release` together. Install the Microsoft Visual C++ x64 Redistributable if the runtime is missing. Packaging uses Inno Setup 6.7.3 at `%LOCALAPPDATA%\VaultraDev\InnoSetup\ISCC.exe` by default. Pass `-Compiler` for another path. Put ChineseSimplified.isl and ChineseTraditional.isl from [Inno Setup translations](https://jrsoftware.org/files/istrans/) in the compiler’s Languages directory.
+- Packaging collects source from the local Git working tree and writes installers, archives, the signed manifest and checksums under `dist/v<version>/`. It performs no uploads. Future GitHub releases need both `vaultra-update.json` and `vaultra-update.json.sig`, the original package filenames and a version tag starting with `v`. Increment the build number and update the version constants for each release.
 
 - `lib/core` validates secrets and URIs and generates codes. Tests cover all 18 vectors in RFC 6238 Appendix B, QR image files and camera luminance frames with row padding.
 - `lib/data` handles Drift, device keys, backup encryption and local files. Android’s MainActivity handles directory permissions and secure window flags.

@@ -697,4 +697,141 @@ class StringsEn extends Strings {
   String version(String value) {
     return 'Version $value';
   }
+
+  @override
+  String setupStep(String value) {
+    return 'Step $value of 4';
+  }
+
+  @override
+  String get setupTheme => 'Make Vaultra yours';
+
+  @override
+  String get setupThemeHelp =>
+      'Preview your theme. You can change these settings at any time.';
+
+  @override
+  String get setupSecurityHelp =>
+      'Choose how to unlock Vaultra. You can continue without an app lock.';
+
+  @override
+  String get setupPreferences => 'Your preferences';
+
+  @override
+  String get setupPreferencesHelp =>
+      'Choose when to connect to GitHub and how to handle your data.';
+
+  @override
+  String get setupAccountHelp =>
+      'Use a setup code from your account’s security settings or restore a backup.';
+
+  @override
+  String get skipAll => 'Skip all';
+
+  @override
+  String get skipStep => 'Skip step';
+
+  @override
+  String get finishSetup => 'Open Vaultra';
+
+  @override
+  String get moreTheme => 'More appearance settings';
+
+  @override
+  String get noLock => 'Leave app lock off';
+
+  @override
+  String get restoreSetup => 'Restore a backup';
+
+  @override
+  String get updates => 'Updates';
+
+  @override
+  String get checkUpdate => 'Check for updates';
+
+  @override
+  String get autoUpdate => 'Check automatically';
+
+  @override
+  String get updateChannel => 'Update channel';
+
+  @override
+  String get stableChannel => 'Stable';
+
+  @override
+  String get previewChannel => 'Include prereleases';
+
+  @override
+  String get updatePrivacy =>
+      'Checks GitHub at most once every 12 hours while unlocked. No accounts, keys or codes are sent. Downloads require your approval.';
+
+  @override
+  String get checkingUpdate => 'Checking GitHub…';
+
+  @override
+  String get noUpdate => 'You’re up to date.';
+
+  @override
+  String get updateFailed =>
+      'Cannot reach GitHub or read this release. Try again later.';
+
+  @override
+  String newUpdate(String value) {
+    return 'Vaultra $value is available';
+  }
+
+  @override
+  String get downloadUpdate => 'Download update';
+
+  @override
+  String get installUpdate => 'Install update';
+
+  @override
+  String get restartUpdate => 'Install and restart';
+
+  @override
+  String get updateVerified => 'Signature and SHA256 verified.';
+
+  @override
+  String get invalidUpdate =>
+      'Update verification failed. Installation stopped.';
+
+  @override
+  String get updateDownloadError =>
+      'Download failed. Check your connection and available space.';
+
+  @override
+  String get updateInstallError => 'The installer could not start. Try again.';
+
+  @override
+  String get allowInstall =>
+      'Allow Vaultra to install apps in system settings, then return here and tap Install update again.';
+
+  @override
+  String get ignoreUpdate => 'Skip this version';
+
+  @override
+  String get viewRelease => 'View on GitHub';
+
+  @override
+  String get portableHelp =>
+      'Extract the verified ZIP to a new folder, close Vaultra and run the new copy. Your vault stays in your user profile.';
+
+  @override
+  String get savePackage => 'Save ZIP';
+
+  @override
+  String get packageSaved => 'Update saved.';
+
+  @override
+  String get missingPackage =>
+      'There is no compatible signed update for this device.';
+
+  @override
+  String get setupLockHelp =>
+      'An app lock protects access to your codes. You can change it later in Security.';
+
+  @override
+  String get setupRestoreHelp =>
+      'Choose a .vaultra file and enter its backup password.';
 }

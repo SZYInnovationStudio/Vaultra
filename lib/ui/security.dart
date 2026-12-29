@@ -262,7 +262,9 @@ class _GateFormState extends State<GateForm>
         }
         authorizedAt = epoch;
         checking = false;
-        mode = g.fallback ?? (g.gate == Gate.biometric ? Gate.pin : g.gate);
+        mode = g.setupStep == 1 || widget.initial == Gate.biometric
+            ? widget.initial
+            : g.fallback ?? (g.gate == Gate.biometric ? Gate.pin : g.gate);
         clear();
       } else {
         if (g.gate != Gate.off && authorizedAt != epoch) throw Issue.auth;

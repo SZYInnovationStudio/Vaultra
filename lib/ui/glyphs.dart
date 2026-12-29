@@ -60,6 +60,22 @@ const _star = Glyph([
     'M12 2.65 Q12.45 2.65 12.75 3.25 L15.15 8.3 L20.7 9.05 Q22 9.25 21.1 10.2 L17.05 14.1 L18.1 19.65 Q18.3 20.85 17.15 20.3 L12 17.65 L6.85 20.3 Q5.7 20.85 5.9 19.65 L6.95 14.1 L2.9 10.2 Q2 9.25 3.3 9.05 L8.85 8.3 L11.25 3.25 Q11.55 2.65 12 2.65Z',
   ),
 ]);
+const _unlocked = Glyph([
+  GlyphPath('M7.4 9.5V7.4A4.6 4.6 0 0 1 16.5 6.4', role: _line),
+  GlyphBox(4.6, 9.5, 19.4, 21, 3),
+  GlyphPath('M12 14.1V16.4', role: _detail),
+]);
+const _patternGlyph = Glyph([
+  GlyphCircle(5, 5, 1.65, solid: true),
+  GlyphCircle(5, 12, 1.65, solid: true),
+  GlyphCircle(5, 19, 1.65, solid: true),
+  GlyphCircle(12, 5, 1.65, solid: true),
+  GlyphCircle(12, 12, 1.65, solid: true),
+  GlyphCircle(12, 19, 1.65, solid: true),
+  GlyphCircle(19, 5, 1.65, solid: true),
+  GlyphCircle(19, 12, 1.65, solid: true),
+  GlyphCircle(19, 19, 1.65, solid: true),
+]);
 const _lock = Glyph([
   GlyphPath('M7.4 9.5V7.4A4.6 4.6 0 0 1 16.6 7.4V9.5', role: _line),
   GlyphBox(4.6, 9.5, 19.4, 21, 3),

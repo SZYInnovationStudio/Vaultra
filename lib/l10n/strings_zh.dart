@@ -670,6 +670,131 @@ class StringsZh extends Strings {
   String version(String value) {
     return '版本 $value';
   }
+
+  @override
+  String setupStep(String value) {
+    return '第 $value 步，共 4 步';
+  }
+
+  @override
+  String get setupTheme => '选择你的外观';
+
+  @override
+  String get setupThemeHelp => '预览喜欢的配色与显示效果，之后可随时在设置中调整。';
+
+  @override
+  String get setupSecurityHelp => '选择打开 Vaultra 时的验证方式，也可以暂不设置。';
+
+  @override
+  String get setupPreferences => '使用偏好';
+
+  @override
+  String get setupPreferencesHelp => '选择是否连接 GitHub 检查更新，并设置隐私与备份偏好。';
+
+  @override
+  String get setupAccountHelp => '使用网站安全设置中的验证密钥或二维码，也可以从备份恢复。';
+
+  @override
+  String get skipAll => '跳过全部';
+
+  @override
+  String get skipStep => '跳过此步';
+
+  @override
+  String get finishSetup => '进入首页';
+
+  @override
+  String get moreTheme => '更多外观设置';
+
+  @override
+  String get noLock => '暂不开启应用锁';
+
+  @override
+  String get restoreSetup => '从备份恢复';
+
+  @override
+  String get updates => '应用更新';
+
+  @override
+  String get checkUpdate => '检查更新';
+
+  @override
+  String get autoUpdate => '自动检查更新';
+
+  @override
+  String get updateChannel => '更新渠道';
+
+  @override
+  String get stableChannel => '正式版';
+
+  @override
+  String get previewChannel => '包含预发布版';
+
+  @override
+  String get updatePrivacy =>
+      '开启后仅在解锁时连接 GitHub，每 12 小时最多自动检查一次。不发送账户、密钥或验证码，下载前会征得你的同意。';
+
+  @override
+  String get checkingUpdate => '正在检查 GitHub…';
+
+  @override
+  String get noUpdate => '已是最新版本。';
+
+  @override
+  String get updateFailed => '无法连接 GitHub 或读取版本信息，请稍后重试。';
+
+  @override
+  String newUpdate(String value) {
+    return '发现新版本 $value';
+  }
+
+  @override
+  String get downloadUpdate => '下载更新';
+
+  @override
+  String get installUpdate => '安装更新';
+
+  @override
+  String get restartUpdate => '安装并重启';
+
+  @override
+  String get updateVerified => '已验证签名和 SHA256。';
+
+  @override
+  String get invalidUpdate => '更新文件验证失败，已停止安装。';
+
+  @override
+  String get updateDownloadError => '下载失败，请检查网络连接和可用空间。';
+
+  @override
+  String get updateInstallError => '无法启动安装程序，请重试。';
+
+  @override
+  String get allowInstall => '请在系统设置中允许 Vaultra 安装应用，返回后再次点击「安装更新」。';
+
+  @override
+  String get ignoreUpdate => '跳过此版本';
+
+  @override
+  String get viewRelease => '在 GitHub 查看';
+
+  @override
+  String get portableHelp => '将验证过的 ZIP 解压到新目录，退出 Vaultra 后运行新版。账户数据保存在用户目录中。';
+
+  @override
+  String get savePackage => '保存 ZIP';
+
+  @override
+  String get packageSaved => '更新文件已保存。';
+
+  @override
+  String get missingPackage => '此版本没有适用于当前设备的签名更新包。';
+
+  @override
+  String get setupLockHelp => '启用应用锁后，启动应用或从后台返回时需要验证身份。之后可在「安全」中更改。';
+
+  @override
+  String get setupRestoreHelp => '选择 .vaultra 文件，输入备份密码。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1336,4 +1461,130 @@ class StringsZhTw extends StringsZh {
   String version(String value) {
     return '版本 $value';
   }
+
+  @override
+  String setupStep(String value) {
+    return '第 $value 步，共 4 步';
+  }
+
+  @override
+  String get setupTheme => '選擇你的外觀';
+
+  @override
+  String get setupThemeHelp => '預覽喜歡的配色與顯示效果，之後可隨時在設定中調整。';
+
+  @override
+  String get setupSecurityHelp => '選擇開啟 Vaultra 時的驗證方式，也可以暫不設定。';
+
+  @override
+  String get setupPreferences => '使用偏好';
+
+  @override
+  String get setupPreferencesHelp => '選擇是否連線至 GitHub 檢查更新，並設定隱私與備份偏好。';
+
+  @override
+  String get setupAccountHelp => '使用網站安全性設定中的驗證密鑰或 QR 碼，也可以從備份還原。';
+
+  @override
+  String get skipAll => '略過全部';
+
+  @override
+  String get skipStep => '略過此步';
+
+  @override
+  String get finishSetup => '進入首頁';
+
+  @override
+  String get moreTheme => '更多外觀設定';
+
+  @override
+  String get noLock => '暫不啟用應用程式鎖';
+
+  @override
+  String get restoreSetup => '從備份還原';
+
+  @override
+  String get updates => '應用程式更新';
+
+  @override
+  String get checkUpdate => '檢查更新';
+
+  @override
+  String get autoUpdate => '自動檢查更新';
+
+  @override
+  String get updateChannel => '更新管道';
+
+  @override
+  String get stableChannel => '正式版';
+
+  @override
+  String get previewChannel => '包含預發佈版';
+
+  @override
+  String get updatePrivacy =>
+      '開啟後僅在解鎖時連線至 GitHub，每 12 小時最多自動檢查一次。不傳送帳戶、密鑰或驗證碼，下載前會徵得你的同意。';
+
+  @override
+  String get checkingUpdate => '正在檢查 GitHub…';
+
+  @override
+  String get noUpdate => '已是最新版本。';
+
+  @override
+  String get updateFailed => '無法連線至 GitHub 或讀取版本資訊，請稍後再試。';
+
+  @override
+  String newUpdate(String value) {
+    return '發現新版本 $value';
+  }
+
+  @override
+  String get downloadUpdate => '下載更新';
+
+  @override
+  String get installUpdate => '安裝更新';
+
+  @override
+  String get restartUpdate => '安裝並重新啟動';
+
+  @override
+  String get updateVerified => '已驗證簽章和 SHA256。';
+
+  @override
+  String get invalidUpdate => '更新檔案驗證失敗，已停止安裝。';
+
+  @override
+  String get updateDownloadError => '下載失敗，請檢查網路連線和可用空間。';
+
+  @override
+  String get updateInstallError => '無法啟動安裝程式，請重試。';
+
+  @override
+  String get allowInstall => '請在系統設定中允許 Vaultra 安裝應用程式，返回後再次點選「安裝更新」。';
+
+  @override
+  String get ignoreUpdate => '略過此版本';
+
+  @override
+  String get viewRelease => '在 GitHub 檢視';
+
+  @override
+  String get portableHelp =>
+      '將驗證過的 ZIP 解壓縮到新目錄，結束 Vaultra 後執行新版。帳戶資料儲存在使用者目錄中。';
+
+  @override
+  String get savePackage => '儲存 ZIP';
+
+  @override
+  String get packageSaved => '更新檔案已儲存。';
+
+  @override
+  String get missingPackage => '此版本沒有適用於目前裝置的簽章更新套件。';
+
+  @override
+  String get setupLockHelp => '啟用應用程式鎖後，開啟應用程式或從背景返回時需要驗證身分。之後可在「安全性」中變更。';
+
+  @override
+  String get setupRestoreHelp => '選擇 .vaultra 檔案，輸入備份密碼。';
 }

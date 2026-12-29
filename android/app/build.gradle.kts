@@ -6,9 +6,25 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Sign release builds only. Never fall back to the Android debug identity.
 val signingFile = rootProject.file("key.properties")
 val signing = Properties().apply {
     if (signingFile.isFile) signingFile.inputStream().use { load(it) }
+    System.getenv("VAULTRA_STORE_FILE")?.let { setProperty("storeFile", it) }
+    System.getenv("VAULTRA_STORE_PASSWORD")?.let {
+        setProperty("storePassword", it)
+        setProperty("keyPassword", it)
+        setProperty("keyAlias", "vaultra")
+    }
+}
+val hasSigning = listOf("storeFile", "storePassword", "keyPassword", "keyAlias")
+    .all { !signing.getProperty(it).isNullOrBlank() }
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project == project && it.name in listOf("assembleRelease", "packageRelease", "bundleRelease", "signReleaseBundle", "assembleReleaseBundle") }) {
+        check(hasSigning && !signing.getProperty("keyAlias").equals("androiddebugkey", true)) {
+            "Release signing is required. Use tool/signing.ps1 -Action Android or local android/key.properties."
+        }
+    }
 }
 
 android {
@@ -29,7 +45,7 @@ android {
         versionName = flutter.versionName
     }
 
-    if (signingFile.isFile) {
+    if (hasSigning) {
         signingConfigs.create("distribution") {
             storeFile = rootProject.file(signing.getProperty("storeFile"))
             storePassword = signing.getProperty("storePassword")
@@ -39,8 +55,7 @@ android {
     }
     buildTypes {
         release {
-            // Without a publisher key the output is for local testing only.
-            signingConfig = signingConfigs.getByName(if (signingFile.isFile) "distribution" else "debug")
+            if (hasSigning) signingConfig = signingConfigs.getByName("distribution")
         }
     }
 }

@@ -263,5 +263,59 @@
         "type": "String"
       }
     }
-  }
+  },
+  "setupStep": "Step {value} of 4",
+  "@setupStep": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "setupTheme": "Make Vaultra yours",
+  "setupThemeHelp": "Preview your theme. You can change these settings at any time.",
+  "setupSecurityHelp": "Choose how to unlock Vaultra. You can continue without an app lock.",
+  "setupPreferences": "Your preferences",
+  "setupPreferencesHelp": "Choose when to connect to GitHub and how to handle your data.",
+  "setupAccountHelp": "Use a setup code from your account’s security settings or restore a backup.",
+  "skipAll": "Skip all",
+  "skipStep": "Skip step",
+  "finishSetup": "Open Vaultra",
+  "moreTheme": "More appearance settings",
+  "noLock": "Leave app lock off",
+  "restoreSetup": "Restore a backup",
+  "updates": "Updates",
+  "checkUpdate": "Check for updates",
+  "autoUpdate": "Check automatically",
+  "updateChannel": "Update channel",
+  "stableChannel": "Stable",
+  "previewChannel": "Include prereleases",
+  "updatePrivacy": "Checks GitHub at most once every 12 hours while unlocked. No accounts, keys or codes are sent. Downloads require your approval.",
+  "checkingUpdate": "Checking GitHub…",
+  "noUpdate": "You’re up to date.",
+  "updateFailed": "Cannot reach GitHub or read this release. Try again later.",
+  "newUpdate": "Vaultra {value} is available",
+  "@newUpdate": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadUpdate": "Download update",
+  "installUpdate": "Install update",
+  "restartUpdate": "Install and restart",
+  "updateVerified": "Signature and SHA256 verified.",
+  "invalidUpdate": "Update verification failed. Installation stopped.",
+  "updateDownloadError": "Download failed. Check your connection and available space.",
+  "updateInstallError": "The installer could not start. Try again.",
+  "allowInstall": "Allow Vaultra to install apps in system settings, then return here and tap Install update again.",
+  "ignoreUpdate": "Skip this version",
+  "viewRelease": "View on GitHub",
+  "portableHelp": "Extract the verified ZIP to a new folder, close Vaultra and run the new copy. Your vault stays in your user profile.",
+  "savePackage": "Save ZIP",
+  "packageSaved": "Update saved.",
+  "missingPackage": "There is no compatible signed update for this device.",
+  "setupLockHelp": "An app lock protects access to your codes. You can change it later in Security.",
+  "setupRestoreHelp": "Choose a .vaultra file and enter its backup password."
 }

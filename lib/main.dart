@@ -20,6 +20,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'core/totp.dart';
 import 'data/database.dart';
 import 'data/device.dart';
+import 'data/update_service.dart';
 import 'data/secret_service.dart';
 import 'l10n/strings.dart';
 import 'providers/global_state.dart';
@@ -36,6 +37,8 @@ part 'ui/color_picker.dart';
 part 'ui/glyphs.dart';
 part 'ui/security.dart';
 part 'ui/backup.dart';
+part 'ui/setup.dart';
+part 'ui/updates.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -283,7 +286,7 @@ class Vaultra extends ConsumerWidget {
           ),
         );
       },
-      home: const Shell(),
+      home: const _AppRoot(),
     );
   }
 }

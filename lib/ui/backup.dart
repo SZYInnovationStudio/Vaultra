@@ -39,6 +39,25 @@ Future<void> _importFile(BuildContext c, GlobalState g) => c.attempt(() async {
     );
   }
 });
+Widget _backupPolicies(BuildContext c, GlobalState g) {
+  final s = c.l;
+  return SegmentedControl<Policy>(
+    segments: [
+      (Policy.off, s.off),
+      (Policy.daily, s.daily),
+      (Policy.changes, s.changes),
+    ],
+    value: g.policy,
+    onChanged: (v) => c.attempt(() async {
+      if (g.path.isEmpty && v != Policy.off) await _exportFile(c, g);
+      if (g.path.isNotEmpty) {
+        await g.set('policy', v.index);
+        g.checkDue();
+      }
+    }),
+  );
+}
+
 Widget _backups(BuildContext c, GlobalState g) {
   final s = c.l;
   Future<void> export({bool setup = false}) => _exportFile(c, g, setup: setup);
@@ -71,21 +90,7 @@ Widget _backups(BuildContext c, GlobalState g) {
         ),
       ),
       heading(c, s.auto),
-      SegmentedControl<Policy>(
-        segments: [
-          (Policy.off, s.off),
-          (Policy.daily, s.daily),
-          (Policy.changes, s.changes),
-        ],
-        value: g.policy,
-        onChanged: (v) => c.attempt(() async {
-          if (g.path.isEmpty && v != Policy.off) await export();
-          if (g.path.isNotEmpty) {
-            await g.set('policy', v.index);
-            g.checkDue();
-          }
-        }),
-      ),
+      _backupPolicies(c, g),
       _gap,
       hint(c, s.autoHelp),
       _gap,

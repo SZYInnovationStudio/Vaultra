@@ -72,6 +72,9 @@ class _ShellState extends ConsumerState<Shell> {
     final g = ref.watch(globalProvider),
         s = context.l,
         cs = context.colorScheme;
+    if (g.setupStep < GlobalState.setupComplete) {
+      return _SetupWizard(state: g);
+    }
     final mobile = ViewScope.isMobileOf(context);
     final wide = ViewScope.sizeOf(context).width >= 890;
     final pages = [

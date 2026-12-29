@@ -1,7 +1,13 @@
 part of '../main.dart';
 
 class Editor extends ConsumerStatefulWidget {
-  const Editor({super.key, this.item});
+  const Editor({
+    super.key,
+    this.item,
+    this.enterKey = false,
+    this.chooseImage = false,
+  });
+  final bool enterKey, chooseImage;
   final Account? item;
   @override
   ConsumerState<Editor> createState() => _EditorState();
@@ -34,6 +40,13 @@ class _EditorState extends ConsumerState<Editor> {
       folder.text = old.folder;
       favorite = old.favorite;
       pinned = old.pinned;
+    } else if (widget.enterKey || widget.chooseImage) {
+      manual = true;
+      if (widget.chooseImage) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(photo());
+        });
+      }
     } else if (!Device.camera) {
       armTimeout();
     }

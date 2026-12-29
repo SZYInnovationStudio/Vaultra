@@ -1,39 +1,39 @@
-# Vaultra 1.2.0
+# Vaultra 1.3.0
 
 ## 简体中文
 
-本版优化了二维码扫描、移动端导航和解锁操作。TOTP 算法、账户数据模型和加密备份格式保持不变。
+### 升级前请先备份
+
+Android 从本版开始使用专用的长期发行签名。1.2.0 及以前的调试签名 APK 无法直接覆盖升级。请先在旧版导出加密备份，另存到应用目录外，在另一台可信设备上确认能用备份密码恢复，并保留各网站的恢复代码。确认无误后再卸载旧版，安装新版，在首次配置的最后一步选择「从备份恢复」。卸载会删除设备上的应用数据。
 
 ### 更新内容
 
-- 扫码预览按原比例完整居中显示。旋转设备时，取景框和遮罩跟随预览调整，框内保持清晰。相机就绪后才开始计算 12 秒的识别时间。
-- 移动端底栏选择「贴边」时，背景延伸到屏幕底部，按钮避开系统手势区域。「悬浮」模式缩小了底部间距。
-- PIN 输满或画完图形松手后自动验证，解锁页移除了「重置」和「解锁」按钮。输错后会提示错误并清空输入。支持的 Android 设备还会轻震反馈。
-- 统一了关于页、设置页、调色盘等位置的 21 个小图标。新版应用图标将字母 V、盾牌和锁孔融为一体，已同步到 Android、Windows 和 favicon。
+- Windows x64 新增当前用户安装版，支持选择目录、创建桌面快捷方式、覆盖升级和卸载。免安装 ZIP 继续提供。
+- 新用户可依次设置主题、应用锁、更新与隐私偏好，再添加首个账户或从备份恢复。各步骤均可跳过，已经保存的设置会保留，中断后可继续。
+- 「关于」新增 GitHub 更新检查，支持正式版或包含预发布版的渠道。自动检查默认关闭，可手动检查、跳过版本或取消下载。联网不涉及账户数据，生成验证码仍可离线使用。
+- 应用内更新会先验证更新清单的 Ed25519 签名，再核对文件大小与 SHA256。Android 交由系统确认安装，Windows 安装版支持安装后重启，免安装版可保存 ZIP 手动解压。
 
-### 安装与升级
+### 文件选择
 
-- Windows x64 用户请完整解压 `Vaultra-1.2.0-windows-x64.zip`，再运行 `vaultra.exe`。
-- Android 8.0 及以上可使用 `Vaultra-1.2.0-android-test.apk`。此包与 1.1.0 测试包使用同一调试证书签名，仅供测试。
-- 升级前请导出加密备份，单独保存备份密码。源码包为 `Vaultra-1.2.0-source.zip`，文件校验值见 `SHA256SUMS.txt`。
+Android 请选择 `Vaultra-1.3.0-android.apk`。Windows x64 可选择 `Vaultra-1.3.0-windows-amd64-setup.exe` 或 `Vaultra-1.3.0-windows-amd64-portable.zip`。Windows 安装程序尚无 Authenticode 发布者签名。下载后可使用 `SHA256SUMS.txt` 核对文件。
 
-扫码布局和手势区域已通过模拟测试。本版尚未在 Android 真机上验证相机取景、手势条和震动反馈。
+Android 的相机、生物识别和系统安装授权尚未在真机上验证。建议先用测试账户确认扫码、解锁和备份恢复正常，再迁移常用账户。
 
 ## English
 
-This release improves QR scanning, mobile navigation and unlocking. The TOTP implementation, account data model and encrypted backup format are unchanged.
+### Back up before upgrading
+
+Android builds now use a dedicated long-term release signing key. Debug-signed APKs from 1.2.0 and earlier cannot be updated in place. Export an encrypted backup in the old app, store it outside the app directory and verify that you can restore it on another trusted device with your backup password. Keep your service recovery codes. Only then uninstall the old app, install the new one and choose **Restore a backup** on the last setup screen. Uninstalling removes local app data.
 
 ### Changes
 
-- The scanner centers the full camera preview and preserves its aspect ratio. The frame and mask follow device rotation, leaving the center clear. The 12-second scan timer starts when the preview is ready.
-- In Docked mode, the mobile navigation background reaches the bottom edge while controls stay clear of system gestures. Floating mode leaves a smaller gap at the bottom.
-- Enter the final PIN digit or lift your finger after drawing a pattern to verify automatically. The lock screen no longer shows Reset or Unlock buttons. An incorrect entry shows an error and clears automatically. Supported Android devices also give light haptic feedback.
-- Updated 21 interface icons, including those in About, Settings and the color palette. The new Android, Windows and favicon artwork combines a V, a shield and a keyhole.
+- Windows x64 now has a per-user installer with directory selection, an optional desktop shortcut, in-place updates and an uninstaller. The portable ZIP is still available.
+- First-time setup covers appearance, app lock, updates and privacy, then account creation or backup recovery. Skip any step, keep saved choices and resume after an interruption.
+- Check GitHub for stable releases or include prereleases from About. Automatic checks are off by default. Check manually, skip a version or cancel a download. Checks do not send account data. Code generation still works offline.
+- In-app updates verify the Ed25519 signature on the update manifest, then the package size and SHA256. Android asks for installation through the system installer. Installed Windows copies can update and restart. Portable users can save and extract a ZIP.
 
-### Installation and upgrades
+### Files
 
-- On Windows x64, extract the entire `Vaultra-1.2.0-windows-x64.zip` archive and run `vaultra.exe`.
-- On Android 8.0 or later, use `Vaultra-1.2.0-android-test.apk`. This test-only APK uses the same debug signing certificate as the 1.1.0 test build.
-- Before upgrading, export an encrypted backup and store its password separately. The source archive is `Vaultra-1.2.0-source.zip`. File checksums are in `SHA256SUMS.txt`.
+Choose `Vaultra-1.3.0-android.apk` for Android. On Windows x64, use `Vaultra-1.3.0-windows-amd64-setup.exe` or `Vaultra-1.3.0-windows-amd64-portable.zip`. The Windows installer does not yet carry an Authenticode publisher signature. Check downloaded files against `SHA256SUMS.txt`.
 
-Simulated tests covered the scanner layout and gesture insets. Camera framing, the gesture bar and haptic feedback still need verification on a physical Android device.
+Android camera scanning, biometrics and installation permissions still need verification on physical hardware. Try scanning, unlocking and restoring a backup with a test account before migrating your everyday accounts.

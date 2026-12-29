@@ -14,13 +14,17 @@ import 'core_test.dart' show FakeSafe, fixture;
 Future<GlobalState> boot(
   WidgetTester tester, {
   bool empty = false,
+  bool fresh = false,
   double width = 1100,
   AuthPrompt? prompt,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 850);
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({'locale': 'en'});
+  SharedPreferences.setMockInitialValues({
+    'locale': 'en',
+    if (!fresh) 'setupStep': GlobalState.setupComplete,
+  });
   await initializeDateFormatting();
   final db = VaultDb(NativeDatabase.memory());
   final prefs = await SharedPreferences.getInstance();

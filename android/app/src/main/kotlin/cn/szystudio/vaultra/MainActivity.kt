@@ -58,6 +58,28 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(engine.dartExecutor.binaryMessenger, "cn.szystudio.vaultra/files")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "installUpdate" -> {
+                        try {
+                            val file = File(call.arguments as String).canonicalFile
+                            val dir = File(cacheDir, "vaultra-updates").canonicalFile
+                            require(file.isFile && file.parentFile == dir && file.extension == "apk")
+                            if (!packageManager.canRequestPackageInstalls()) {
+                                startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:$packageName")))
+                                result.success(false)
+                            } else {
+                                val apk = androidx.core.content.FileProvider.getUriForFile(
+                                    this, "$packageName.updates", file)
+                                startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(apk, "application/vnd.android.package-archive")
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                })
+                                result.success(true)
+                            }
+                        } catch (_: Exception) {
+                            result.error("install", null, null)
+                        }
+                    }
                     "fonts" -> io(result) { systemFonts() }
                     "wallpaper" -> io(result) {
                         if (Build.VERSION.SDK_INT >= 27) {

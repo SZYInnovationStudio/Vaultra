@@ -58,6 +58,19 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   Policy get policy => Policy.values[prefs.getInt('policy') ?? 0];
   bool get clearClipboard => prefs.getBool('clear') ?? true;
   bool nudge = false;
+  static const setupComplete = 4;
+  int get setupStep => prefs.getInt('setupStep') ?? setupComplete;
+
+  Future<void> advanceSetup(int step) async {
+    if (locked || step < 0 || step > setupComplete) return;
+    // An explicit skip of the lock step also dismisses the first-account nudge.
+    if (step >= 2 && gate == Gate.off) {
+      if (!await prefs.setBool('nudged', true)) throw Issue.storage;
+      nudge = false;
+    }
+    await set('setupStep', step);
+  }
+
   Timer? _daily, _clear;
   String? _copied;
   DateTime? _expires;
@@ -142,6 +155,15 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
       await prefs.remove('bio');
     } else if (prefs.getBool('enabled') == true) {
       throw Issue.storage;
+    }
+    // An old vault may be empty. Only start setup for a new installation key.
+    if (!prefs.containsKey('setupStep') ||
+        items.isNotEmpty && setupStep < setupComplete) {
+      final fresh =
+          secrets.newInstallation && items.isEmpty && gate == Gate.off;
+      if (!await prefs.setInt('setupStep', fresh ? 0 : setupComplete)) {
+        throw Issue.storage;
+      }
     }
     locked = gate != Gate.off;
     backupFailed = prefs.getBool('backupFailed') ?? false;
@@ -386,6 +408,9 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _changed(bool first) async {
     items = await db.load();
+    if (items.isNotEmpty && setupStep < setupComplete) {
+      await prefs.setInt('setupStep', setupComplete);
+    }
     if (first &&
         items.isNotEmpty &&
         !(prefs.getBool('nudged') ?? false) &&

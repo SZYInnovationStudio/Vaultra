@@ -8,14 +8,8 @@ List<String> _styleNames(Strings s) => [
   s.monochrome,
 ];
 
-Widget _settings(
-  BuildContext c,
-  GlobalState g,
-  VoidCallback backups,
-  VoidCallback about,
-  VoidCallback theme,
-) {
-  final s = c.l, p = g.prefs, enabled = g.gate != Gate.off;
+Widget _languageRow(BuildContext c, GlobalState g) {
+  final s = c.l, p = g.prefs;
   final local = p.getString('locale') ?? '';
   final choices = [
     ('', s.system),
@@ -36,6 +30,26 @@ Widget _settings(
         ),
     ]),
   );
+
+  return row(
+    s.language,
+    icon: _globe,
+    onTap: language,
+    trailing: _value(
+      c,
+      choices.where((v) => v.$1 == local).firstOrNull?.$2 ?? s.system,
+    ),
+  );
+}
+
+Widget _settings(
+  BuildContext c,
+  GlobalState g,
+  VoidCallback backups,
+  VoidCallback about,
+  VoidCallback theme,
+) {
+  final s = c.l, p = g.prefs, enabled = g.gate != Gate.off;
   Widget option(
     String title,
     Glyph icon,
@@ -65,15 +79,7 @@ Widget _settings(
           onTap: theme,
           trailing: _value(c, '$mode · $style', swatch: c.colorScheme.primary),
         ),
-        row(
-          s.language,
-          icon: _globe,
-          onTap: language,
-          trailing: _value(
-            c,
-            choices.where((v) => v.$1 == local).firstOrNull?.$2 ?? s.system,
-          ),
-        ),
+        _languageRow(c, g),
       ]),
       heading(c, s.security),
       group([
@@ -231,7 +237,9 @@ Widget _about(BuildContext c, GlobalState g) {
       ),
       Center(child: hint(c, s.studio)),
       const SizedBox(height: 5),
-      Center(child: hint(c, s.version('1.2.0'))),
+      Center(child: hint(c, s.version(appVersion))),
+      heading(c, s.updates),
+      _updateSettings(c, g),
       _gap,
       group([
         row(s.source, icon: _globe, detail: s.repo, onTap: () => url(s.repo)),

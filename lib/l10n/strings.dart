@@ -1385,6 +1385,246 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Version {value}'**
   String version(String value);
+
+  /// No description provided for @setupStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {value} of 4'**
+  String setupStep(String value);
+
+  /// No description provided for @setupTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Vaultra yours'**
+  String get setupTheme;
+
+  /// No description provided for @setupThemeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview your theme. You can change these settings at any time.'**
+  String get setupThemeHelp;
+
+  /// No description provided for @setupSecurityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how to unlock Vaultra. You can continue without an app lock.'**
+  String get setupSecurityHelp;
+
+  /// No description provided for @setupPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Your preferences'**
+  String get setupPreferences;
+
+  /// No description provided for @setupPreferencesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when to connect to GitHub and how to handle your data.'**
+  String get setupPreferencesHelp;
+
+  /// No description provided for @setupAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a setup code from your account’s security settings or restore a backup.'**
+  String get setupAccountHelp;
+
+  /// No description provided for @skipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip all'**
+  String get skipAll;
+
+  /// No description provided for @skipStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip step'**
+  String get skipStep;
+
+  /// No description provided for @finishSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Vaultra'**
+  String get finishSetup;
+
+  /// No description provided for @moreTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'More appearance settings'**
+  String get moreTheme;
+
+  /// No description provided for @noLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave app lock off'**
+  String get noLock;
+
+  /// No description provided for @restoreSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get restoreSetup;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// No description provided for @checkUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkUpdate;
+
+  /// No description provided for @autoUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check automatically'**
+  String get autoUpdate;
+
+  /// No description provided for @updateChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Update channel'**
+  String get updateChannel;
+
+  /// No description provided for @stableChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable'**
+  String get stableChannel;
+
+  /// No description provided for @previewChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Include prereleases'**
+  String get previewChannel;
+
+  /// No description provided for @updatePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks GitHub at most once every 12 hours while unlocked. No accounts, keys or codes are sent. Downloads require your approval.'**
+  String get updatePrivacy;
+
+  /// No description provided for @checkingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking GitHub…'**
+  String get checkingUpdate;
+
+  /// No description provided for @noUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re up to date.'**
+  String get noUpdate;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach GitHub or read this release. Try again later.'**
+  String get updateFailed;
+
+  /// No description provided for @newUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaultra {value} is available'**
+  String newUpdate(String value);
+
+  /// No description provided for @downloadUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Download update'**
+  String get downloadUpdate;
+
+  /// No description provided for @installUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Install update'**
+  String get installUpdate;
+
+  /// No description provided for @restartUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Install and restart'**
+  String get restartUpdate;
+
+  /// No description provided for @updateVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature and SHA256 verified.'**
+  String get updateVerified;
+
+  /// No description provided for @invalidUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update verification failed. Installation stopped.'**
+  String get invalidUpdate;
+
+  /// No description provided for @updateDownloadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check your connection and available space.'**
+  String get updateDownloadError;
+
+  /// No description provided for @updateInstallError.
+  ///
+  /// In en, this message translates to:
+  /// **'The installer could not start. Try again.'**
+  String get updateInstallError;
+
+  /// No description provided for @allowInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Vaultra to install apps in system settings, then return here and tap Install update again.'**
+  String get allowInstall;
+
+  /// No description provided for @ignoreUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this version'**
+  String get ignoreUpdate;
+
+  /// No description provided for @viewRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'View on GitHub'**
+  String get viewRelease;
+
+  /// No description provided for @portableHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract the verified ZIP to a new folder, close Vaultra and run the new copy. Your vault stays in your user profile.'**
+  String get portableHelp;
+
+  /// No description provided for @savePackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save ZIP'**
+  String get savePackage;
+
+  /// No description provided for @packageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Update saved.'**
+  String get packageSaved;
+
+  /// No description provided for @missingPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no compatible signed update for this device.'**
+  String get missingPackage;
+
+  /// No description provided for @setupLockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'An app lock protects access to your codes. You can change it later in Security.'**
+  String get setupLockHelp;
+
+  /// No description provided for @setupRestoreHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a .vaultra file and enter its backup password.'**
+  String get setupRestoreHelp;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

@@ -10,10 +10,22 @@ Vaultra 是 **SZY 创新工作室** 为 Windows 和 Android 开发的离线双�
 
 | 平台 | 系统要求 | 安装方式 |
 | --- | --- | --- |
-| Windows x64 | Windows 10 1809 及以上 | 完整解压 Windows ZIP 包，运行 `vaultra.exe`。保留同目录的 DLL 和 `data` 文件夹。 |
-| Android | Android 8.0 及以上 | 在设备上打开 APK 安装。文件名以 `-android-test.apk` 结尾的包使用调试签名，仅供测试。 |
+| Windows x64 | Windows 10 1809 及以上 | 运行 `-windows-amd64-setup.exe` 安装到当前用户目录，或将 `-windows-amd64-portable.zip` 完整解压后运行 `vaultra.exe`。 |
+| Android | Android 8.0 及以上 | 在设备上打开 `-android.apk`，按系统提示安装。 |
+
+**从旧版 Android 迁移**　1.3.0 起使用专用发行签名，无法直接覆盖调试签名的 1.2.0 及更早版本。请先在旧版导出加密备份，存放到应用目录外，在另一台可信设备上验证可以用备份密码恢复，并保留网站恢复代码。确认成功后再卸载旧版、安装新版、从备份恢复。卸载会清除本地账户。
 
 界面支持简体中文、繁体中文和英文。更换设备前，请先导出加密备份并妥善保存备份密码。
+
+## 首次配置与更新
+
+首次使用时依次选择外观、应用锁、使用偏好，再添加第一个账户或从备份恢复。可以返回上一步、跳过当前步骤或直接进入首页。保存过的设置即时生效，未配置的选项沿用默认值，中断后从上次的步骤继续。既有安装升级时不会重新进入向导。
+
+「关于」中可手动检查 GitHub 更新，或开启默认关闭的「自动检查更新」。开启后仅在应用运行且解锁时每 12 小时最多自动检查一次。默认只检查正式版，也可包含预发布版。支持暂时跳过、忽略指定版本和取消下载。联网请求只用于检查和下载更新，GitHub 可见请求的 IP 地址及应用版本，不会收到密钥、账户列表或验证码。断网时仍可生成验证码。
+
+- 安装更新前先验证清单的 Ed25519 签名、平台、版本、文件长度和 SHA256。没有有效签名时禁止应用内安装。Windows 安装程序尚未签署 Authenticode，首次下载可能出现系统提醒。
+- Windows 安装版默认路径为 `%LOCALAPPDATA%\Programs\Vaultra`。确认更新后安装程序等待旧进程退出，覆盖安装并重新启动。卸载默认保留应用数据。免安装版支持保存 ZIP，退出后将新版完整解压到新目录。两种版本在同一 Windows 用户下共享应用数据。
+- Android 在用户确认下载后调用系统安装程序。系统可能要求允许 Vaultra 安装应用，授权返回后再次点击「安装更新」。也可以自行在 GitHub 下载并核实来源。
 
 ## 开始使用
 
@@ -62,19 +74,23 @@ Vaultra 是 **SZY 创新工作室** 为 Windows 和 Android 开发的离线双�
 | Windows x64 | 目标 Windows 10 1809 或更高版本，Visual Studio 2022 C++ 桌面工具、CMake、Windows SDK、MSVC v143 ATL |
 | Android | 包名 `cn.szystudio.vaultra`，最低 API 26，目标 API 36，JDK 21、Android SDK 36、NDK 28.2.13676358 |
 
-在项目根目录运行以下命令。最后两条构建命令可按目标平台选择，Windows 版本需在 Windows 上构建。
+在项目根目录使用 Windows PowerShell 7.4 及以上版本，配置好 `JAVA_HOME`、`ANDROID_HOME`，将 Flutter、JDK 和 OpenSSL 3 加入 PATH。构建应用前运行以下命令。
 
-```sh
+```powershell
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --build-filter=lib/data/database.g.dart
 flutter analyze
 flutter test
-flutter build windows --release
-flutter build apk --release
+flutter build windows --release --no-pub
+pwsh -File tool/signing.ps1 -Action Android
+pwsh -File tool/package.ps1
 ```
 
-Windows 需保留 `build/windows/x64/runner/Release` 整个目录。目标机如缺少运行库，请安装 Microsoft Visual C++ x64 运行库。APK 位于 `build/app/outputs/flutter-apk/app-release.apk`。没有发行密钥时，Release APK 使用本地 Android 调试证书签名，仅供测试。正式发布需在不纳入版本控制的 `android/key.properties` 中提供 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。妥善备份签名密钥。
+- 仅在新发行方首次配置时运行 `pwsh -File tool/signing.ps1 -Action Init`。将输出的更新公钥配置到 `lib/data/update_service.dart`，独立分发时也请修改仓库地址、包名和安装器 AppId。已有发行方应恢复原密钥。Android Release 缺少签名时构建会失败，开发调试仍可使用 `flutter run`。也可用本地 `android/key.properties` 配置 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword` 执行 `flutter build apk --release`。
+- 签名材料位于项目外的 `%LOCALAPPDATA%\SZYInnovationStudio\VaultraKeys`，目录仅对当前用户授权，密码由 Windows DPAPI 保护。单独复制该目录不足以跨电脑恢复。用 `pwsh -File tool/key-recovery.ps1 -Action Export -File X:\VaultraKeys.enc` 向受保护的离线介质备份，交互输入独立长口令，分开保存。恢复时将 `Export` 改为 `Restore`，选择新的密钥目录，可通过 `-Directory` 指定。切勿提交私钥或密码。
+- Windows 需保留 `build/windows/x64/runner/Release` 完整目录。目标机缺少运行库时安装 Microsoft Visual C++ x64 运行库。打包使用 Inno Setup 6.7.3，默认编译器在 `%LOCALAPPDATA%\VaultraDev\InnoSetup\ISCC.exe`，可用 `-Compiler` 指定。把 [Inno Setup 中文语言文件](https://jrsoftware.org/files/istrans/) ChineseSimplified.isl 和 ChineseTraditional.isl 放入编译器的 Languages 目录。
+- 打包脚本从本地 Git 工作目录收集源码，将安装包、ZIP、签名清单及校验文件写入 `dist/v版本号/`。脚本只在本地运行。将来的 GitHub Release 需同时提供 `vaultra-update.json` 与 `vaultra-update.json.sig`，保留包名，标签使用 `v` 加版本号。每次发版都要提高构建号并同步更新版本常量。
 
 - `lib/core` 负责密钥与 URI 校验、验证码生成。测试覆盖 RFC 附录 B 的 18 个向量、二维码文件及带行填充的相机亮度帧。
 - `lib/data` 负责 Drift、设备密钥、备份加解密与本地文件。Android 的系统目录授权和安全窗口标志由 MainActivity 接入。
@@ -90,4 +106,3 @@ Windows 需保留 `build/windows/x64/runner/Release` 整个目录。目标机如
 Vaultra 以 GNU GPL-3.0 分发，完整条款见 [LICENSE](LICENSE)。界面依赖 [chen08209 及贡献者的 prism_ui 0.2.0](https://github.com/chen08209/prism_ui)，同为 GPL-3.0。已保留上游 NOTICE 和 [第三方声明](THIRD_PARTY_NOTICES.txt)。应用内「关于」提供许可证原文和 Flutter 收集的依赖许可。
 
 分发包含该依赖的应用时，按 GPL-3.0 准备对应版本的完整源代码、构建脚本、许可证与版权声明，并核对目标渠道条款。正式发布前请检查各平台原生依赖的分发条件。贡献者名单待 SZY 创新工作室补充。
-
