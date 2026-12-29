@@ -1,0 +1,27 @@
+Vaultra
+Copyright 2026 SZY Innovation Studio
+https://github.com/SZYInnovationStudio/Vaultra
+GNU General Public License, version 3. See LICENSE.
+
+Vaultra uses prism_ui 0.2.0 by chen08209 and contributors, GPL-3.0.
+https://github.com/chen08209/prism_ui
+
+The application includes the original license texts supplied by the Flutter
+SDK and its packages in the Flutter license registry. Open About > Package
+licenses to read them. The registry includes the Dart and native package
+notices collected by the Flutter tool. See pubspec.lock for exact versions.
+
+Principal dependencies include Flutter, camera, local_auth, file_selector,
+url_launcher, shared_preferences, path_provider, intl, crypto, path,
+flutter_secure_storage, zxing2, cryptography, image, drift, sqlite3 and
+flutter_riverpod. The original authors retain their respective copyrights.
+
+The following is the upstream prism_ui NOTICE.
+prism_ui contains code adapted from these projects, each under its own license as stated in the file headers:
+
+- lib/hct/: material_color_utilities, Copyright 2021 Google LLC, Apache License 2.0
+- lib/shapes/: material_new_shapes, Copyright (c) 2025 Agbama Gifted, MIT License
+- lib/sliver_list/: super_sliver_list, Copyright (c) 2024 Matej Knopp, Superlist and the contributors, MIT License
+- lib/navigator_resizable.dart: navigator_resizable, Copyright (c) 2024 Daichi Fujita, MIT License
+- shaders/ink_sparkle.frag: Flutter, Copyright 2013 The Flutter Authors, BSD 3-Clause License
+
