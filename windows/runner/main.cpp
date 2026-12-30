@@ -4,17 +4,27 @@
 
 #include "flutter_window.h"
 #include "utils.h"
+#include "quick_window.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  auto command_line_arguments = GetCommandLineArguments();
+  if (command_line_arguments.size() == 3 &&
+      command_line_arguments[0] == "--vaultra-quick") {
+    return RunQuickWindow(
+        reinterpret_cast<HANDLE>(strtoull(command_line_arguments[1].c_str(), nullptr, 10)),
+        reinterpret_cast<HANDLE>(strtoull(command_line_arguments[2].c_str(), nullptr, 10)));
+  }
   // Do not race another process creating the installation key or caching
   // an older app-lock policy. The OS closes this handle on process exit.
   HANDLE session = CreateMutexW(nullptr, FALSE, L"Local\\cn.szystudio.vaultra");
   if (!session) return EXIT_FAILURE;
   if (GetLastError() == ERROR_ALREADY_EXISTS) {
     if (HWND current = FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Vaultra")) {
-      if (IsIconic(current)) ShowWindow(current, SW_RESTORE);
-      SetForegroundWindow(current);
+      DWORD owner = 0;
+      GetWindowThreadProcessId(current, &owner);
+      AllowSetForegroundWindow(owner);
+      PostMessageW(current, Desktop::kRestore, 0, 0);
     }
     CloseHandle(session);
     return EXIT_SUCCESS;
@@ -31,8 +41,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   flutter::DartProject project(L"data");
 
-  std::vector<std::string> command_line_arguments =
-      GetCommandLineArguments();
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
 
@@ -40,8 +41,10 @@ part 'ui/backup.dart';
 part 'ui/setup.dart';
 part 'ui/welcome.dart';
 part 'ui/updates.dart';
+part 'ui/desktop.dart';
+part 'ui/quick_view.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (Device.mobileSecurity) {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -54,7 +57,14 @@ Future<void> main() async {
       await SharedPreferences.getInstance(),
     );
     await GlobalState.instance.init();
-    runApp(const ProviderScope(child: Vaultra()));
+    const app = ProviderScope(child: Vaultra());
+    if (Platform.isWindows) {
+      final desktop = DesktopSession(GlobalState.instance);
+      await desktop.start(login: args.contains('--vaultra-login'));
+      runApp(DesktopScope(session: desktop, child: app));
+    } else {
+      runApp(app);
+    }
   } catch (_) {
     runApp(
       WidgetsApp(
@@ -160,23 +170,36 @@ int _color(SharedPreferences p, String key) {
   };
 }
 
-final _themes = Provider((ref) {
-  final config = ref.watch(
-    globalProvider.select((g) {
-      final p = g.prefs;
-      return (
-        seed: _color(p, 'accentSource'),
-        background: (p.getInt('backgroundSource') ?? 0) == 0
-            ? (p.getInt('accentSource') ?? 0) > 0
-                  ? _color(p, 'accentSource')
-                  : null
-            : _color(p, 'backgroundSource'),
-        black: p.getBool('black') ?? false,
-        style: ColorStyle.values[p.getInt('style') ?? 0],
-        font: p.getString('font') ?? '',
-      );
-    }),
+typedef _ThemePaletteConfig = ({
+  int seed,
+  int? background,
+  bool black,
+  ColorStyle style,
+  String font,
+});
+
+_ThemePaletteConfig _paletteFor(SharedPreferences p) {
+  final seed = _color(p, 'accentSource');
+  return (
+    seed: seed,
+    background: (p.getInt('backgroundSource') ?? 0) == 0
+        ? (p.getInt('accentSource') ?? 0) > 0
+              ? seed
+              : null
+        : _color(p, 'backgroundSource'),
+    black: p.getBool('black') ?? false,
+    style: ColorStyle.values[p.getInt('style') ?? 0],
+    font: p.getString('font') ?? '',
   );
+}
+
+final _themes = Provider(
+  (ref) => _buildThemes(
+    ref.watch(globalProvider.select((g) => _paletteFor(g.prefs))),
+  ),
+);
+
+({ThemeData light, ThemeData dark}) _buildThemes(_ThemePaletteConfig config) {
   ThemeData build(Brightness b) {
     final cs = ColorScheme.fromSeed(
       seedColor: Color(config.seed),
@@ -206,7 +229,7 @@ final _themes = Provider((ref) {
   }
 
   return (light: build(Brightness.light), dark: build(Brightness.dark));
-});
+}
 
 class Vaultra extends ConsumerWidget {
   const Vaultra({super.key});

@@ -847,4 +847,58 @@ class StringsEn extends Strings {
   @override
   String get setupRestoreHelp =>
       'Choose a .vaultra file and enter its backup password.';
+
+  @override
+  String get desktopFeatures => 'Desktop enhancements';
+
+  @override
+  String get trayEnabled => 'Keep Vaultra in the system tray';
+
+  @override
+  String get trayHelp =>
+      'Keep running when the window closes. Click the tray icon for favorites or right-click for the menu. On Windows 11, you can drag the icon out of the overflow area.';
+
+  @override
+  String get trayMask => 'Hide codes in the quick view';
+
+  @override
+  String get trayMaskHelp =>
+      'Click an account or its copy button to copy and reveal the code for 5 seconds.';
+
+  @override
+  String get autoStart => 'Start when I sign in to Windows';
+
+  @override
+  String get silentStart => 'Start in the system tray';
+
+  @override
+  String get silentNeeds =>
+      'Turn on both start at sign-in and the system tray first.';
+
+  @override
+  String get silentFirst =>
+      'The first launch after enabling this option still opens the main window. Later sign-ins start in the tray. Opening Vaultra manually always shows the main window.';
+
+  @override
+  String get showMain => 'Show main window';
+
+  @override
+  String get hideMain => 'Hide main window';
+
+  @override
+  String get exitApp => 'Exit Vaultra';
+
+  @override
+  String get trayEmpty => 'No favorites yet';
+
+  @override
+  String get trayEmptyHelp =>
+      'Mark an account as a favorite on the home page to copy its code here.';
+
+  @override
+  String get desktopError =>
+      'Could not apply this setting. Check your Windows permissions and try again.';
+
+  @override
+  String get trayCopied => 'Copied';
 }

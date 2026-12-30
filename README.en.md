@@ -17,6 +17,14 @@ Vaultra is an offline two-factor authenticator for Windows and Android by **SZY 
 
 The interface is available in Simplified Chinese, Traditional Chinese and English. Before switching devices, export an encrypted backup and keep its password somewhere safe.
 
+## Windows desktop enhancements
+
+All options under **Settings** > **Desktop enhancements** are off by default. Enable the system tray to keep Vaultra running when you close its window. Click the tray icon for favorites. Click it again, click outside the panel or press Esc to dismiss it. Right-click the icon to show or hide the main window or exit Vaultra. Windows 11 may put the icon in the overflow area. You can drag it into the notification area.
+
+The quick view shares up to three favorites with the home page. Use the arrow keys to select an account and Enter or Space to copy its code. A locked vault must be unlocked through the main window first. With codes hidden, copying reveals the selected code for five seconds. The existing clipboard clearing preference applies.
+
+Enable both sign-in startup and the system tray to start silently. The first launch after enabling silent startup still shows the main window. Later Windows sign-ins can start in the tray. Opening Vaultra manually always shows the main window. Turn off sign-in startup before moving or deleting a portable copy.
+
 ## First-time setup and updates
 
 On first launch, select **Skip** to open the dashboard with default settings. Select **Start setup** to choose your appearance, app lock and preferences, then add an account or restore a backup. Go back, skip a step or go straight to the dashboard. Saved choices take effect immediately. Unconfigured options keep their defaults. Interrupted setup resumes at the last step. Existing installations bypass setup on upgrade.

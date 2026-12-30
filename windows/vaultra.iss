@@ -64,6 +64,16 @@ begin
   Result := WizardSilent and (StrToIntDef(ExpandConstant('{param:updatefrom|0}'), 0) > 0);
 end;
 
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Command: String;
+begin
+  if (CurUninstallStep = usUninstall) and
+     RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Vaultra', Command) and
+     (CompareText(Command, '"' + ExpandConstant('{app}\vaultra.exe') + '" --vaultra-login') = 0) then
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Vaultra');
+end;
+
 function InitializeSetup: Boolean;
 var
   Process: THandle;

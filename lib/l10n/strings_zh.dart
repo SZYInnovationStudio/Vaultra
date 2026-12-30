@@ -807,6 +807,56 @@ class StringsZh extends Strings {
 
   @override
   String get setupRestoreHelp => '选择 .vaultra 文件，输入备份密码。';
+
+  @override
+  String get desktopFeatures => '桌面端增强';
+
+  @override
+  String get trayEnabled => '启用系统托盘常驻';
+
+  @override
+  String get trayHelp =>
+      '关闭窗口后继续运行。左键点击托盘图标查看常用账户，右键打开菜单。Windows 11 可将图标从溢出区拖到任务栏通知区域。';
+
+  @override
+  String get trayMask => '小窗内隐藏验证码，点击后显示';
+
+  @override
+  String get trayMaskHelp => '点击账户或复制按钮时复制验证码，并显示 5 秒。';
+
+  @override
+  String get autoStart => '开机自动启动';
+
+  @override
+  String get silentStart => '静默启动到托盘';
+
+  @override
+  String get silentNeeds => '请先开启开机自动启动和系统托盘常驻。';
+
+  @override
+  String get silentFirst =>
+      '启用后的第一次启动仍会显示主窗口。之后登录 Windows 时只显示托盘图标，手动启动仍会打开主窗口。';
+
+  @override
+  String get showMain => '显示主窗口';
+
+  @override
+  String get hideMain => '隐藏主窗口';
+
+  @override
+  String get exitApp => '退出 Vaultra';
+
+  @override
+  String get trayEmpty => '还没有常用账户';
+
+  @override
+  String get trayEmptyHelp => '在首页将账户设为常用，即可在这里快速复制验证码。';
+
+  @override
+  String get desktopError => '无法应用此桌面设置，请检查 Windows 权限后重试。';
+
+  @override
+  String get trayCopied => '已复制';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1611,4 +1661,54 @@ class StringsZhTw extends StringsZh {
 
   @override
   String get setupRestoreHelp => '選擇 .vaultra 檔案，輸入備份密碼。';
+
+  @override
+  String get desktopFeatures => '桌面端增強';
+
+  @override
+  String get trayEnabled => '啟用系統匣常駐';
+
+  @override
+  String get trayHelp =>
+      '關閉視窗後繼續執行。左鍵點選系統匣圖示查看常用帳戶，右鍵開啟選單。Windows 11 可將圖示從溢位區拖到工作列通知區域。';
+
+  @override
+  String get trayMask => '在小視窗隱藏驗證碼，點選後顯示';
+
+  @override
+  String get trayMaskHelp => '點選帳戶或複製按鈕時複製驗證碼，並顯示 5 秒。';
+
+  @override
+  String get autoStart => '開機自動啟動';
+
+  @override
+  String get silentStart => '靜默啟動至系統匣';
+
+  @override
+  String get silentNeeds => '請先開啟開機自動啟動和系統匣常駐。';
+
+  @override
+  String get silentFirst =>
+      '啟用後第一次啟動仍會顯示主視窗。之後登入 Windows 時只顯示系統匣圖示，手動啟動仍會開啟主視窗。';
+
+  @override
+  String get showMain => '顯示主視窗';
+
+  @override
+  String get hideMain => '隱藏主視窗';
+
+  @override
+  String get exitApp => '結束 Vaultra';
+
+  @override
+  String get trayEmpty => '尚無常用帳戶';
+
+  @override
+  String get trayEmptyHelp => '在首頁將帳戶設為常用，即可在這裡快速複製驗證碼。';
+
+  @override
+  String get desktopError => '無法套用此桌面設定，請檢查 Windows 權限後重試。';
+
+  @override
+  String get trayCopied => '已複製';
 }

@@ -41,6 +41,13 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   final SharedPreferences prefs;
   late final SecretService secrets;
   List<Account> items = [];
+
+  List<Account> favorites([Iterable<Account>? entries]) {
+    final sorted = (entries ?? items).where((e) => e.favorite).toList()
+      ..sort((a, b) => b.uses.compareTo(a.uses));
+    return sorted.take(3).toList(growable: false);
+  }
+
   bool locked = true, busy = false, backupFailed = false;
   Gate gate = Gate.off;
   bool get hidden => prefs.getBool('hide') ?? true;
@@ -234,7 +241,8 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     // Losing focus alone (e.g. permission dialogs) is not a background trip.
-    if (state != AppLifecycleState.hidden && state != AppLifecycleState.paused) {
+    if (state != AppLifecycleState.hidden &&
+        state != AppLifecycleState.paused) {
       return;
     }
     if (_backgrounded) return;

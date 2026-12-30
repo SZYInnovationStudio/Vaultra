@@ -321,5 +321,21 @@
   "packageSaved": "Update saved.",
   "missingPackage": "There is no compatible signed update for this device.",
   "setupLockHelp": "An app lock protects access to your codes. You can change it later in Security.",
-  "setupRestoreHelp": "Choose a .vaultra file and enter its backup password."
+  "setupRestoreHelp": "Choose a .vaultra file and enter its backup password.",
+  "desktopFeatures": "Desktop enhancements",
+  "trayEnabled": "Keep Vaultra in the system tray",
+  "trayHelp": "Keep running when the window closes. Click the tray icon for favorites or right-click for the menu. On Windows 11, you can drag the icon out of the overflow area.",
+  "trayMask": "Hide codes in the quick view",
+  "trayMaskHelp": "Click an account or its copy button to copy and reveal the code for 5 seconds.",
+  "autoStart": "Start when I sign in to Windows",
+  "silentStart": "Start in the system tray",
+  "silentNeeds": "Turn on both start at sign-in and the system tray first.",
+  "silentFirst": "The first launch after enabling this option still opens the main window. Later sign-ins start in the tray. Opening Vaultra manually always shows the main window.",
+  "showMain": "Show main window",
+  "hideMain": "Hide main window",
+  "exitApp": "Exit Vaultra",
+  "trayEmpty": "No favorites yet",
+  "trayEmptyHelp": "Mark an account as a favorite on the home page to copy its code here.",
+  "desktopError": "Could not apply this setting. Check your Windows permissions and try again.",
+  "trayCopied": "Copied"
 }

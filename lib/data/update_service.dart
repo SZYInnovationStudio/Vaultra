@@ -14,7 +14,7 @@ import 'package:pub_semver/pub_semver.dart';
 
 import 'device.dart';
 
-const appVersion = '1.3.1', appBuild = 5;
+const appVersion = '1.4.0', appBuild = 6;
 const _repository = 'SZYInnovationStudio/Vaultra';
 const _manifest = 'vaultra-update.json';
 const _updateKey = 'X9lrBnz/JsBIHI5H0CGeuiLiOS1bTDJ8P/lJazLTIt8=';

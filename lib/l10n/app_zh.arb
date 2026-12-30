@@ -258,5 +258,21 @@
   "packageSaved": "更新文件已保存。",
   "missingPackage": "此版本没有适用于当前设备的签名更新包。",
   "setupLockHelp": "启用应用锁后，启动应用或从后台返回时需要验证身份。之后可在「安全」中更改。",
-  "setupRestoreHelp": "选择 .vaultra 文件，输入备份密码。"
+  "setupRestoreHelp": "选择 .vaultra 文件，输入备份密码。",
+  "desktopFeatures": "桌面端增强",
+  "trayEnabled": "启用系统托盘常驻",
+  "trayHelp": "关闭窗口后继续运行。左键点击托盘图标查看常用账户，右键打开菜单。Windows 11 可将图标从溢出区拖到任务栏通知区域。",
+  "trayMask": "小窗内隐藏验证码，点击后显示",
+  "trayMaskHelp": "点击账户或复制按钮时复制验证码，并显示 5 秒。",
+  "autoStart": "开机自动启动",
+  "silentStart": "静默启动到托盘",
+  "silentNeeds": "请先开启开机自动启动和系统托盘常驻。",
+  "silentFirst": "启用后的第一次启动仍会显示主窗口。之后登录 Windows 时只显示托盘图标，手动启动仍会打开主窗口。",
+  "showMain": "显示主窗口",
+  "hideMain": "隐藏主窗口",
+  "exitApp": "退出 Vaultra",
+  "trayEmpty": "还没有常用账户",
+  "trayEmptyHelp": "在首页将账户设为常用，即可在这里快速复制验证码。",
+  "desktopError": "无法应用此桌面设置，请检查 Windows 权限后重试。",
+  "trayCopied": "已复制"
 }

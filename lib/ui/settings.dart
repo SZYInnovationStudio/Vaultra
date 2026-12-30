@@ -150,6 +150,10 @@ Widget _settings(
           onTap: g.busy ? null : () => _importFile(c, g),
         ),
       ]),
+      if (DesktopScope.maybeOf(c) case final desktop?) ...[
+        heading(c, s.desktopFeatures),
+        _DesktopSettings(desktop),
+      ],
       _gap,
       group([row(s.about, icon: _info, onTap: about)]),
     ],

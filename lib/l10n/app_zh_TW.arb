@@ -258,5 +258,21 @@
   "packageSaved": "更新檔案已儲存。",
   "missingPackage": "此版本沒有適用於目前裝置的簽章更新套件。",
   "setupLockHelp": "啟用應用程式鎖後，開啟應用程式或從背景返回時需要驗證身分。之後可在「安全性」中變更。",
-  "setupRestoreHelp": "選擇 .vaultra 檔案，輸入備份密碼。"
+  "setupRestoreHelp": "選擇 .vaultra 檔案，輸入備份密碼。",
+  "desktopFeatures": "桌面端增強",
+  "trayEnabled": "啟用系統匣常駐",
+  "trayHelp": "關閉視窗後繼續執行。左鍵點選系統匣圖示查看常用帳戶，右鍵開啟選單。Windows 11 可將圖示從溢位區拖到工作列通知區域。",
+  "trayMask": "在小視窗隱藏驗證碼，點選後顯示",
+  "trayMaskHelp": "點選帳戶或複製按鈕時複製驗證碼，並顯示 5 秒。",
+  "autoStart": "開機自動啟動",
+  "silentStart": "靜默啟動至系統匣",
+  "silentNeeds": "請先開啟開機自動啟動和系統匣常駐。",
+  "silentFirst": "啟用後第一次啟動仍會顯示主視窗。之後登入 Windows 時只顯示系統匣圖示，手動啟動仍會開啟主視窗。",
+  "showMain": "顯示主視窗",
+  "hideMain": "隱藏主視窗",
+  "exitApp": "結束 Vaultra",
+  "trayEmpty": "尚無常用帳戶",
+  "trayEmptyHelp": "在首頁將帳戶設為常用，即可在這裡快速複製驗證碼。",
+  "desktopError": "無法套用此桌面設定，請檢查 Windows 權限後重試。",
+  "trayCopied": "已複製"
 }

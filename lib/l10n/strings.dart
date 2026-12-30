@@ -1649,6 +1649,102 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Choose a .vaultra file and enter its backup password.'**
   String get setupRestoreHelp;
+
+  /// No description provided for @desktopFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop enhancements'**
+  String get desktopFeatures;
+
+  /// No description provided for @trayEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Vaultra in the system tray'**
+  String get trayEnabled;
+
+  /// No description provided for @trayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep running when the window closes. Click the tray icon for favorites or right-click for the menu. On Windows 11, you can drag the icon out of the overflow area.'**
+  String get trayHelp;
+
+  /// No description provided for @trayMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide codes in the quick view'**
+  String get trayMask;
+
+  /// No description provided for @trayMaskHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Click an account or its copy button to copy and reveal the code for 5 seconds.'**
+  String get trayMaskHelp;
+
+  /// No description provided for @autoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start when I sign in to Windows'**
+  String get autoStart;
+
+  /// No description provided for @silentStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start in the system tray'**
+  String get silentStart;
+
+  /// No description provided for @silentNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on both start at sign-in and the system tray first.'**
+  String get silentNeeds;
+
+  /// No description provided for @silentFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'The first launch after enabling this option still opens the main window. Later sign-ins start in the tray. Opening Vaultra manually always shows the main window.'**
+  String get silentFirst;
+
+  /// No description provided for @showMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Show main window'**
+  String get showMain;
+
+  /// No description provided for @hideMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide main window'**
+  String get hideMain;
+
+  /// No description provided for @exitApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Vaultra'**
+  String get exitApp;
+
+  /// No description provided for @trayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get trayEmpty;
+
+  /// No description provided for @trayEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark an account as a favorite on the home page to copy its code here.'**
+  String get trayEmptyHelp;
+
+  /// No description provided for @desktopError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply this setting. Check your Windows permissions and try again.'**
+  String get desktopError;
+
+  /// No description provided for @trayCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get trayCopied;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

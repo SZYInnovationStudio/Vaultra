@@ -402,8 +402,7 @@ class _ShellState extends ConsumerState<Shell> {
           ].any((v) => v.toLowerCase().contains(q)),
         )
         .toList();
-    final favorites = entries.where((e) => e.favorite).toList()
-      ..sort((a, b) => b.uses.compareTo(a.uses));
+    final favorites = g.favorites(entries);
     return LayoutBuilder(
       builder: (c, box) {
         final columns = mobile ? 1 : math.max(1, (box.maxWidth / 318).floor());
@@ -424,7 +423,7 @@ class _ShellState extends ConsumerState<Shell> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          for (final e in favorites.take(3))
+                          for (final e in favorites)
                             Padding(
                               padding: const EdgeInsetsDirectional.only(
                                 end: 10,
@@ -608,15 +607,30 @@ class _ShellState extends ConsumerState<Shell> {
 }
 
 class CodeLine extends StatefulWidget {
-  const CodeLine({
-    required this.item,
+  CodeLine({
+    required Account item,
     required this.compact,
-    required this.service,
+    required SecretService service,
     super.key,
-  });
-  final Account item;
-  final bool compact;
-  final SecretService service;
+  }) : period = item.period,
+       digits = item.digits,
+       source = item.sealedKey,
+       masked = false,
+       codeAt = ((time) => service.code(item, time));
+
+  const CodeLine.quick({
+    required this.period,
+    required this.digits,
+    required this.source,
+    required this.masked,
+    required this.codeAt,
+    super.key,
+  }) : compact = true;
+
+  final int period, digits;
+  final String source;
+  final bool compact, masked;
+  final Future<String> Function(int time) codeAt;
   @override
   State<CodeLine> createState() => _CodeLineState();
 }
@@ -652,8 +666,12 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(CodeLine old) {
     super.didUpdateWidget(old);
-    if (old.item.sealedKey != widget.item.sealedKey) {
+    if (old.source != widget.source ||
+        old.masked != widget.masked ||
+        old.period != widget.period) {
       counter = null;
+      code = null;
+      failed = false;
       tick();
     }
   }
@@ -667,20 +685,21 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
     timer?.cancel();
     if (!running) return;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final time = now ~/ 1000, period = widget.item.period;
+    final time = now ~/ 1000, period = widget.period;
     timer = Timer(Duration(milliseconds: 1001 - now % 1000), tick);
     setState(() => seconds = period - time % period);
-    if (counter == time ~/ period) return;
+    if (widget.masked || counter == time ~/ period) return;
     final stamp = counter = time ~/ period;
-    final source = widget.item.sealedKey;
+    final source = widget.source;
     code = null;
-    widget.service
-        .code(widget.item, time)
+    widget
+        .codeAt(time)
         .then(
           (value) {
             if (mounted &&
                 counter == stamp &&
-                source == widget.item.sealedKey) {
+                source == widget.source &&
+                !widget.masked) {
               setState(() {
                 code = value;
                 failed = false;
@@ -688,7 +707,12 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
             }
           },
           onError: (Object e) {
-            if (mounted) setState(() => failed = true);
+            if (mounted &&
+                counter == stamp &&
+                source == widget.source &&
+                !widget.masked) {
+              setState(() => failed = true);
+            }
           },
         );
   }
@@ -704,8 +728,10 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final cs = context.colorScheme;
     final color = seconds <= 5 ? cs.error : cs.primary;
-    final raw = code ?? '•' * widget.item.digits;
-    final display = raw.length == 5
+    final raw = code ?? '•' * widget.digits;
+    final display = widget.masked
+        ? '••••••'
+        : raw.length == 5
         ? raw
         : '${raw.substring(0, raw.length ~/ 2)} ${raw.substring(raw.length ~/ 2)}';
     if (failed) return hint(context, context.l.storageError, error: true);
@@ -737,7 +763,7 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
         Semantics(
           label: context.l.seconds(context.numText(seconds)),
           child: CustomPaint(
-            painter: _Ring(seconds / widget.item.period, color),
+            painter: _Ring(seconds / widget.period, color),
             child: SizedBox.square(
               dimension: widget.compact ? 29 : 37,
               child: Center(
