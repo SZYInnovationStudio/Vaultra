@@ -72,6 +72,9 @@ class _ShellState extends ConsumerState<Shell> {
     final g = ref.watch(globalProvider),
         s = context.l,
         cs = context.colorScheme;
+    if (g.setupStep == GlobalState.welcomeStep) {
+      return _WelcomePage(state: g);
+    }
     if (g.setupStep < GlobalState.setupComplete) {
       return _SetupWizard(state: g);
     }

@@ -1,39 +1,29 @@
-# Vaultra 1.3.0
+# Vaultra 1.3.1
 
 ## 简体中文
 
-### 升级前请先备份
-
-Android 从本版开始使用专用的长期发行签名。1.2.0 及以前的调试签名 APK 无法直接覆盖升级。请先在旧版导出加密备份，另存到应用目录外，在另一台可信设备上确认能用备份密码恢复，并保留各网站的恢复代码。确认无误后再卸载旧版，安装新版，在首次配置的最后一步选择「从备份恢复」。卸载会删除设备上的应用数据。
-
 ### 更新内容
 
-- Windows x64 新增当前用户安装版，支持选择目录、创建桌面快捷方式、覆盖升级和卸载。免安装 ZIP 继续提供。
-- 新用户可依次设置主题、应用锁、更新与隐私偏好，再添加首个账户或从备份恢复。各步骤均可跳过，已经保存的设置会保留，中断后可继续。
-- 「关于」新增 GitHub 更新检查，支持正式版或包含预发布版的渠道。自动检查默认关闭，可手动检查、跳过版本或取消下载。联网不涉及账户数据，生成验证码仍可离线使用。
-- 应用内更新会先验证更新清单的 Ed25519 签名，再核对文件大小与 SHA256。Android 交由系统确认安装，Windows 安装版支持安装后重启，免安装版可保存 ZIP 手动解压。
+- 开启应用锁后，短暂的权限弹窗不会触发上锁。通过 Vaultra 打开系统文件选择器或相机授权界面时，60 秒内返回可继续操作。正常切到后台或手动上锁仍会立即锁定。
+- Windows 默认窗口缩小至 921 × 537 逻辑像素。小屏幕上仍会按可用工作区缩小并居中。
+- 新安装首次打开时会显示欢迎页。选择「开始配置」进入向导，或选择「跳过」直接使用默认设置进入首页。升级后会保留原有配置和向导进度。
 
-### 文件选择
+### 安装与升级
 
-Android 请选择 `Vaultra-1.3.0-android.apk`。Windows x64 可选择 `Vaultra-1.3.0-windows-amd64-setup.exe` 或 `Vaultra-1.3.0-windows-amd64-portable.zip`。Windows 安装程序尚无 Authenticode 发布者签名。下载后可使用 `SHA256SUMS.txt` 核对文件。
+Android 使用与 1.3.0 相同的发行签名，可直接覆盖 1.3.0。使用 1.2.0 或更早调试签名版时，请先将加密备份另存到应用目录外，在另一台可信设备上验证恢复成功并保留各服务的恢复代码，再卸载旧版。卸载会清除本地账户。
 
-Android 的相机、生物识别和系统安装授权尚未在真机上验证。建议先用测试账户确认扫码、解锁和备份恢复正常，再迁移常用账户。
+Windows x64 同时提供安装版和免安装版。安装程序尚无 Authenticode 发布者签名，可通过 `SHA256SUMS.txt` 校验下载文件。
 
 ## English
 
-### Back up before upgrading
-
-Android builds now use a dedicated long-term release signing key. Debug-signed APKs from 1.2.0 and earlier cannot be updated in place. Export an encrypted backup in the old app, store it outside the app directory and verify that you can restore it on another trusted device with your backup password. Keep your service recovery codes. Only then uninstall the old app, install the new one and choose **Restore a backup** on the last setup screen. Uninstalling removes local app data.
-
 ### Changes
 
-- Windows x64 now has a per-user installer with directory selection, an optional desktop shortcut, in-place updates and an uninstaller. The portable ZIP is still available.
-- First-time setup covers appearance, app lock, updates and privacy, then account creation or backup recovery. Skip any step, keep saved choices and resume after an interruption.
-- Check GitHub for stable releases or include prereleases from About. Automatic checks are off by default. Check manually, skip a version or cancel a download. Checks do not send account data. Code generation still works offline.
-- In-app updates verify the Ed25519 signature on the update manifest, then the package size and SHA256. Android asks for installation through the system installer. Installed Windows copies can update and restart. Portable users can save and extract a ZIP.
+- A brief permission prompt no longer triggers app lock. When Vaultra opens the system picker or requests camera access, return within 60 seconds to continue. Switching to the background normally or locking manually still locks the app immediately.
+- The Windows window now opens at 921 × 537 logical pixels. It stays centered and scales down to fit smaller work areas.
+- A welcome screen offers **Start setup** and **Skip** on first launch. Skip opens the dashboard with default settings. Upgrading preserves your preferences and setup progress.
 
-### Files
+### Installation and upgrades
 
-Choose `Vaultra-1.3.0-android.apk` for Android. On Windows x64, use `Vaultra-1.3.0-windows-amd64-setup.exe` or `Vaultra-1.3.0-windows-amd64-portable.zip`. The Windows installer does not yet carry an Authenticode publisher signature. Check downloaded files against `SHA256SUMS.txt`.
+The Android APK uses the same release certificate as 1.3.0 and can update it in place. If you use a debug-signed build from 1.2.0 or earlier, export an encrypted backup outside the app directory, verify recovery on another trusted device and keep your services’ recovery codes before uninstalling. Uninstalling deletes local accounts.
 
-Android camera scanning, biometrics and installation permissions still need verification on physical hardware. Try scanning, unlocking and restoring a backup with a test account before migrating your everyday accounts.
+Windows x64 downloads include an installer and a portable ZIP. The installer has no Authenticode publisher signature. Use `SHA256SUMS.txt` to verify your downloads.

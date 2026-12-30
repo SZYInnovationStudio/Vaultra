@@ -31,7 +31,7 @@ Future<void> _exportFile(
 }
 
 Future<void> _importFile(BuildContext c, GlobalState g) => c.attempt(() async {
-  final data = await Device.pick();
+  final data = await g.systemDialog(() => Device.pick());
   if (data != null && c.mounted) {
     await showFormSheet<void>(
       context: c,
@@ -188,7 +188,7 @@ class _BackupFormState extends State<BackupForm> {
             s.choose,
             detail: Device.displayPath(dir),
             onTap: () => c.attempt(() async {
-              final next = await Device.directory();
+              final next = await widget.state.systemDialog(Device.directory);
               if (next != null && mounted) setState(() => dir = next);
             }),
           ),

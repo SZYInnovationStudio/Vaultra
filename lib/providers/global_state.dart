@@ -47,7 +47,7 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   Gate? fallback;
   bool _promptActive = false;
   int get epoch => _epoch;
-  bool get foreground => !_lockOnResume;
+  bool get foreground => !_backgrounded;
   bool get needsPrompt =>
       gate == Gate.biometric && foreground && !_promptActive;
   int get pinLength => prefs.getInt('pinLength') ?? 4;
@@ -58,6 +58,8 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   Policy get policy => Policy.values[prefs.getInt('policy') ?? 0];
   bool get clearClipboard => prefs.getBool('clear') ?? true;
   bool nudge = false;
+  // Keep persisted 1.3.0 step numbers (0 through 4) unchanged.
+  static const welcomeStep = -1;
   static const setupComplete = 4;
   int get setupStep => prefs.getInt('setupStep') ?? setupComplete;
 
@@ -75,7 +77,11 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   String? _copied;
   DateTime? _expires;
   int _epoch = 0;
-  bool _lockOnResume = false;
+  bool _backgrounded = false;
+  static const systemDialogLimit = Duration(seconds: 60);
+  Object? _systemDialog;
+  DateTime? _dialogDeadline;
+  Timer? _dialogTimer;
   bool _disposed = false;
   bool wallpaperUnavailable = false;
   int _colorRequest = 0;
@@ -161,7 +167,10 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
         items.isNotEmpty && setupStep < setupComplete) {
       final fresh =
           secrets.newInstallation && items.isEmpty && gate == Gate.off;
-      if (!await prefs.setInt('setupStep', fresh ? 0 : setupComplete)) {
+      if (!await prefs.setInt(
+        'setupStep',
+        fresh ? welcomeStep : setupComplete,
+      )) {
         throw Issue.storage;
       }
     }
@@ -188,30 +197,62 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  // Only user-initiated system UI can claim a single background transition.
+  // The platform may deliver the result either before or after resumed.
+  Future<T> systemDialog<T>(Future<T> Function() open) async {
+    if (locked || !foreground || gate == Gate.off) return open();
+    final token = Object();
+    _systemDialog = token;
+    try {
+      return await open();
+    } finally {
+      if (identical(_systemDialog, token)) _systemDialog = null;
+    }
+  }
+
+  void _endDialogReturn() {
+    _dialogDeadline = null;
+    _dialogTimer?.cancel();
+    _dialogTimer = null;
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      if (_lockOnResume && gate != Gate.off) lock();
-      if (_lockOnResume || Device.mobileSecurity) unawaited(refreshWallpaper());
-      _lockOnResume = false;
+      // Check elapsed time as well as the timer: Android can suspend Dart.
+      final deadline = _dialogDeadline;
+      if (_backgrounded &&
+          (deadline == null || !DateTime.now().isBefore(deadline))) {
+        lock();
+      }
+      _endDialogReturn();
+      if (_backgrounded || Device.mobileSecurity) unawaited(refreshWallpaper());
+      _backgrounded = false;
       _clearExpired();
       checkDue();
-    } else if (state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.paused ||
-        (Device.mobileSecurity &&
-            state == AppLifecycleState.inactive &&
-            gate != Gate.off &&
-            !_promptActive &&
-            !locked)) {
-      // The authentication dialog itself can take focus. A real trip through
-      // hidden/paused always invalidates outstanding verification results.
-      _lockOnResume = true;
-      _epoch++;
+      return;
+    }
+
+    // Losing focus alone (e.g. permission dialogs) is not a background trip.
+    if (state != AppLifecycleState.hidden && state != AppLifecycleState.paused) {
+      return;
+    }
+    if (_backgrounded) return;
+    _backgrounded = true;
+    _epoch++; // Invalidate stale authentication even during a picker round trip.
+    final fromDialog = _systemDialog != null;
+    _systemDialog = null;
+    if (fromDialog && !locked && gate != Gate.off) {
+      _dialogDeadline = DateTime.now().add(systemDialogLimit);
+      _dialogTimer = Timer(systemDialogLimit, lock);
+    } else {
       lock();
     }
   }
 
   void lock() {
+    _systemDialog = null;
+    _endDialogReturn();
     if (locked || gate == Gate.off) return;
     _epoch++;
     locked = true;
@@ -347,7 +388,7 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _unlockVerified() {
-    if (_lockOnResume) return;
+    if (_backgrounded) return;
     locked = false;
     notifyListeners();
     checkDue();
@@ -489,6 +530,7 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _disposed = true;
+    _endDialogReturn();
     Device.channel.setMethodCallHandler(null);
     WidgetsBinding.instance.removeObserver(this);
     _daily?.cancel();

@@ -1,5 +1,6 @@
 #include "win32_window.h"
 #include <algorithm>
+#include <cmath>
 
 #include <dwmapi.h>
 #include <flutter_windows.h>
@@ -35,7 +36,7 @@ using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
 // Scale helper to convert logical scaler values to physical using passed in
 // scale factor
 int Scale(int source, double scale_factor) {
-  return static_cast<int>(source * scale_factor);
+  return static_cast<int>(std::lround(source * scale_factor));
 }
 
 // Dynamically loads the |EnableNonClientDpiScaling| from the User32 module.

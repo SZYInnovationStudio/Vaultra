@@ -1428,6 +1428,30 @@ abstract class Strings {
   /// **'Use a setup code from your account’s security settings or restore a backup.'**
   String get setupAccountHelp;
 
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Vaultra'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a theme, set up app lock and add your first account. You can skip this and set things up later.'**
+  String get welcomeIntro;
+
+  /// No description provided for @startSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Start setup'**
+  String get startSetup;
+
+  /// No description provided for @skipWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipWelcome;
+
   /// No description provided for @skipAll.
   ///
   /// In en, this message translates to:

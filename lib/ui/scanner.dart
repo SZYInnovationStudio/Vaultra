@@ -2,10 +2,12 @@ part of '../main.dart';
 
 class _Scanner extends StatefulWidget {
   const _Scanner({
+    required this.state,
     required this.onRead,
     required this.onError,
     required this.onReady,
   });
+  final GlobalState state;
   final VoidCallback onReady;
   final ValueChanged<String> onRead;
   final VoidCallback onError;
@@ -42,7 +44,7 @@ class _ScannerState extends State<_Scanner> with WidgetsBindingObserver {
         imageFormatGroup: camera.ImageFormatGroup.yuv420,
       );
       controller = next;
-      await next.initialize();
+      await widget.state.systemDialog(next.initialize);
       if (!mounted || session != generation) return;
       await next.startImageStream((image) => analyze(image, session));
       if (mounted && session == generation) {

@@ -38,6 +38,7 @@ part 'ui/glyphs.dart';
 part 'ui/security.dart';
 part 'ui/backup.dart';
 part 'ui/setup.dart';
+part 'ui/welcome.dart';
 part 'ui/updates.dart';
 
 Future<void> main() async {

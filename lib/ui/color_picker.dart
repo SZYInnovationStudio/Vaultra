@@ -9,7 +9,9 @@ Future<void> _source(BuildContext c, GlobalState g, String key, int source) =>
         await g.refreshWallpaper();
         return;
       }
-      final color = source == 2 ? await Device.imageColor() : null;
+      final color = source == 2
+          ? await g.systemDialog(Device.imageColor)
+          : null;
       if (source == 2 && color == null) return;
       await g.setColorSource(key, source, color: color);
     });

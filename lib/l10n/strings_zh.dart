@@ -695,6 +695,18 @@ class StringsZh extends Strings {
   String get setupAccountHelp => '使用网站安全设置中的验证密钥或二维码，也可以从备份恢复。';
 
   @override
+  String get welcomeTitle => '欢迎使用 Vaultra';
+
+  @override
+  String get welcomeIntro => '设置主题和应用锁，添加第一个账户。\n也可以先跳过，稍后再设置。';
+
+  @override
+  String get startSetup => '开始配置';
+
+  @override
+  String get skipWelcome => '跳过';
+
+  @override
   String get skipAll => '跳过全部';
 
   @override
@@ -1484,6 +1496,18 @@ class StringsZhTw extends StringsZh {
 
   @override
   String get setupAccountHelp => '使用網站安全性設定中的驗證密鑰或 QR 碼，也可以從備份還原。';
+
+  @override
+  String get welcomeTitle => '歡迎使用 Vaultra';
+
+  @override
+  String get welcomeIntro => '設定主題和應用程式鎖，加入第一個帳戶。\n也可以先略過，稍後再設定。';
+
+  @override
+  String get startSetup => '開始設定';
+
+  @override
+  String get skipWelcome => '略過';
 
   @override
   String get skipAll => '略過全部';

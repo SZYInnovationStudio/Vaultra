@@ -38,7 +38,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
-  Win32Window::Size size(1280, 880);
+  // Logical pixels. At 150% scaling the outer frame is 1382 by 806.
+  Win32Window::Size size(921, 537);
   if (!window.Create(L"Vaultra", origin, size)) {
     return EXIT_FAILURE;
   }

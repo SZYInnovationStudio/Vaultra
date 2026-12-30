@@ -726,6 +726,19 @@ class StringsEn extends Strings {
       'Use a setup code from your account’s security settings or restore a backup.';
 
   @override
+  String get welcomeTitle => 'Welcome to Vaultra';
+
+  @override
+  String get welcomeIntro =>
+      'Choose a theme, set up app lock and add your first account. You can skip this and set things up later.';
+
+  @override
+  String get startSetup => 'Start setup';
+
+  @override
+  String get skipWelcome => 'Skip';
+
+  @override
   String get skipAll => 'Skip all';
 
   @override

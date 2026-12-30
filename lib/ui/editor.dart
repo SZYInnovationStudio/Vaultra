@@ -99,7 +99,9 @@ class _EditorState extends ConsumerState<Editor> {
     timeout?.cancel();
     setState(() => busy = true);
     try {
-      final bytes = await Device.pick(image: true);
+      final bytes = await ref
+          .read(globalProvider)
+          .systemDialog(() => Device.pick(image: true));
       if (bytes == null) return;
       final uri = await Device.scan(bytes);
       if (mounted) parse(uri);
@@ -180,6 +182,7 @@ class _EditorState extends ConsumerState<Editor> {
                           ),
                         )
                       : _Scanner(
+                          state: ref.read(globalProvider),
                           onRead: parse,
                           onReady: armTimeout,
                           onError: () => reveal(Issue.camera),

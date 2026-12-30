@@ -26,6 +26,8 @@ void main() {
     final safe = FakeSafe();
     final fresh = GlobalState(db, safe, prefs);
     await fresh.init();
+    expect(fresh.setupStep, GlobalState.welcomeStep);
+    await fresh.advanceSetup(0);
     expect(fresh.setupStep, 0);
     await fresh.set('glass', 2);
     await fresh.advanceSetup(1);
@@ -49,6 +51,8 @@ void main() {
     'Skip all from the first page keeps defaults and opens the dashboard',
     (t) async {
       final g = await boot(t, empty: true, fresh: true, width: 360);
+      await t.tap(find.byKey(const ValueKey('startSetup')));
+      await t.pumpAndSettle();
       expect(find.text('Make Vaultra yours'), findsOneWidget);
       expect(find.text('Live preview'), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('skipSetup')));
@@ -66,6 +70,8 @@ void main() {
     'Setup supports live preview, back, skip, app lock and manual entry',
     (t) async {
       final g = await boot(t, empty: true, fresh: true, width: 1080);
+      await t.tap(find.text('Start setup'));
+      await t.pumpAndSettle();
       Future<void> tap(Finder f) async {
         await t.ensureVisible(f.last);
         await t.pumpAndSettle();
@@ -118,6 +124,12 @@ void main() {
     await g.set('followScale', false);
     await g.set('scale', 140);
     await t.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('skipWelcome')).hitTestable(),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const ValueKey('startSetup')));
+    await t.pumpAndSettle();
     for (int i = 0; i < 4; i++) {
       expect(find.byKey(const ValueKey('skipSetup')), findsOneWidget);
       await t.tap(find.byKey(ValueKey(i == 3 ? 'skipSetup' : 'skipStep')));
@@ -126,6 +138,46 @@ void main() {
     }
     expect(g.gate, Gate.off);
     expect(g.prefs.getInt('updateCheck'), isNull);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Welcome skip bypasses the four steps and stays dismissed', (
+    t,
+  ) async {
+    final g = await boot(t, empty: true, fresh: true, width: 921);
+    t.view.physicalSize = const Size(921, 537);
+    await t.pumpAndSettle();
+    expect(find.text('Welcome to Vaultra'), findsOneWidget);
+    expect(find.text('Start setup'), findsOneWidget);
+    expect(find.text('Live preview'), findsNothing);
+    expect(find.text('Make Vaultra yours'), findsNothing);
+    await t.tap(find.text('Skip'));
+    await t.pumpAndSettle();
+    expect(find.text('Welcome to Vaultra'), findsNothing);
+    expect(find.text('Add account'), findsOneWidget);
+    expect(g.prefs.getInt('setupStep'), GlobalState.setupComplete);
+    expect(g.gate, Gate.off);
+    expect(g.prefs.getBool('autoUpdates') ?? false, isFalse);
+    expect(g.prefs.getInt('updateCheck'), isNull);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Welcome and both actions are localized at narrow sizes', (
+    t,
+  ) async {
+    final g = await boot(t, empty: true, fresh: true, width: 338);
+    t.view.physicalSize = const Size(338, 540);
+    await g.set('locale', 'zh-CN');
+    await t.pumpAndSettle();
+    expect(find.text('欢迎使用 Vaultra'), findsOneWidget);
+    expect(find.text('跳过'), findsOneWidget);
+    await g.set('locale', 'zh-TW');
+    await t.pumpAndSettle();
+    expect(find.text('歡迎使用 Vaultra'), findsOneWidget);
+    await t.tap(find.text('開始設定'));
+    await t.pumpAndSettle();
+    expect(g.setupStep, 0);
+    expect(find.byKey(const ValueKey('skipSetup')), findsOneWidget);
     await t.pumpWidget(const SizedBox.shrink());
   });
 
