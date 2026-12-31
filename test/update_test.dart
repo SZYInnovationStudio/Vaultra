@@ -39,6 +39,30 @@ void main() {
       startsWith('# Vaultra $appVersion'),
     );
   });
+  test('The download table links to this version and stays out of the app', () {
+    final notes = File('RELEASE_NOTES.md').readAsStringSync();
+    final release = ReleaseInfo('v$appVersion', notes, const {});
+    final table = notes.split('## 简体中文').first;
+    expect(table, contains('## 下载 / Downloads'));
+    final links = RegExp(r'\]\(([^)]+)\)').allMatches(table).map((m) => m[1]);
+    final names = [
+      for (final target in UpdateTarget.values) release.fileName(target),
+      'Vaultra-$appVersion-source.zip',
+      'SHA256SUMS.txt',
+      'vaultra-update.json',
+      'vaultra-update.json.sig',
+    ];
+    expect(
+      links,
+      unorderedEquals(names.map((n) => release.asset(n).toString())),
+    );
+    for (final locale in ['zh_CN', 'zh_TW', 'en']) {
+      expect(
+        release.localizedNotes(locale),
+        isNot(contains('/releases/download/')),
+      );
+    }
+  });
   test(
     'Correctly orders semantic versions and filters prereleases and drafts',
     () {

@@ -33,6 +33,7 @@ void main() {
       }
 
       await open();
+      final brands = <String>{};
       for (final title in [
         s.importGoogle,
         s.importLastPass,
@@ -48,6 +49,12 @@ void main() {
       ]) {
         await tap(title);
         expect(find.text(title), findsOneWidget);
+        final logos = t
+            .widgetList<Image>(find.byType(Image))
+            .map((w) => w.image)
+            .whereType<AssetImage>()
+            .where((image) => image.assetName.startsWith('assets/import/'));
+        expect(brands.add(logos.single.assetName), isTrue);
         expect(
           find.text(title == s.importGoogle ? s.importImage : s.importFilePick),
           findsOneWidget,
@@ -55,6 +62,7 @@ void main() {
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
       }
+      expect(brands, hasLength(11));
       Future<void> manual(String label) async {
         await tap(s.importGeneric);
         await tap(s.importManual);

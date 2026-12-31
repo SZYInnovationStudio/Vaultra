@@ -10,12 +10,22 @@ class _AppRoot extends ConsumerStatefulWidget {
 class _AppRootState extends ConsumerState<_AppRoot>
     with WidgetsBindingObserver {
   UpdateJob? checking;
-  Timer? timer;
+  Timer? timer, startup;
+  bool queued = false;
+  bool opened = false;
   bool prompting = false, manual = false;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Leave the first Windows frame and its first input free of automatic
+    // network initialization. Explicit checks still run immediately.
+    if (Platform.isWindows) {
+      startup = Timer(const Duration(seconds: 3), () {
+        startup = null;
+        unawaited(check());
+      });
+    }
     timer = Timer.periodic(const Duration(minutes: 15), (_) => check());
   }
 
@@ -25,7 +35,10 @@ class _AppRootState extends ConsumerState<_AppRoot>
   }
 
   void schedule() {
+    if (startup != null || queued) return;
+    queued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      queued = false;
       if (mounted) unawaited(check());
     });
   }
@@ -95,6 +108,7 @@ class _AppRootState extends ConsumerState<_AppRoot>
 
   @override
   void dispose() {
+    startup?.cancel();
     timer?.cancel();
     checking?.close();
     WidgetsBinding.instance.removeObserver(this);
@@ -103,6 +117,11 @@ class _AppRootState extends ConsumerState<_AppRoot>
 
   @override
   Widget build(BuildContext c) {
+    // Don't lay out a second, invisible dashboard behind the initial lock.
+    // After the first unlock keep the navigator and page state intact.
+    final locked = ref.watch(globalProvider.select((g) => g.locked));
+    if (!locked) opened = true;
+    if (!opened) return const SizedBox.shrink();
     final enabled = ref.watch(
       globalProvider.select(
         (g) =>

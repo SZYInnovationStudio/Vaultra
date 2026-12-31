@@ -99,6 +99,7 @@ Vaultra 是 **SZY 创新工作室** 为 Windows 和 Android 开发的离线双�
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --build-filter=lib/data/database.g.dart
+pwsh -File tool/release-notes.ps1
 flutter analyze
 flutter test
 flutter build windows --release --no-pub
@@ -106,6 +107,7 @@ pwsh -File tool/signing.ps1 -Action Android
 pwsh -File tool/package.ps1
 ```
 
+- 发布新版本时，先更新 `RELEASE_NOTES.md` 的版本标题和中英双语正文。上述脚本会在标题下生成下载表格，打包时也会自动刷新。将完整文件用作 GitHub Release 说明，保留所有附件的直达链接。
 - 仅在新发行方首次配置时运行 `pwsh -File tool/signing.ps1 -Action Init`。将输出的更新公钥配置到 `lib/data/update_service.dart`，独立分发时也请修改仓库地址、包名和安装器 AppId。已有发行方应恢复原密钥。Android Release 缺少签名时构建会失败，开发调试仍可使用 `flutter run`。也可用本地 `android/key.properties` 配置 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword` 执行 `flutter build apk --release`。
 - 签名材料位于项目外的 `%LOCALAPPDATA%\SZYInnovationStudio\VaultraKeys`，目录仅对当前用户授权，密码由 Windows DPAPI 保护。单独复制该目录不足以跨电脑恢复。用 `pwsh -File tool/key-recovery.ps1 -Action Export -File X:\VaultraKeys.enc` 向受保护的离线介质备份，交互输入独立长口令，分开保存。恢复时将 `Export` 改为 `Restore`，选择新的密钥目录，可通过 `-Directory` 指定。切勿提交私钥或密码。
 - Windows 需保留 `build/windows/x64/runner/Release` 完整目录。目标机缺少运行库时安装 Microsoft Visual C++ x64 运行库。打包使用 Inno Setup 6.7.3，默认编译器在 `%LOCALAPPDATA%\VaultraDev\InnoSetup\ISCC.exe`，可用 `-Compiler` 指定。把 [Inno Setup 中文语言文件](https://jrsoftware.org/files/istrans/) ChineseSimplified.isl 和 ChineseTraditional.isl 放入编译器的 Languages 目录。

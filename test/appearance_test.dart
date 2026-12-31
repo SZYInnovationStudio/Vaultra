@@ -264,12 +264,14 @@ void main() {
       await t.pumpAndSettle();
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
-      expect(t.getBottomLeft(find.byType(FloatingNavigationBar)).dy, 564);
+      expect(t.getBottomLeft(find.byType(FloatingNavigationBar)).dy, 561);
       t.view.padding = const FakeViewPadding();
       t.view.viewPadding = const FakeViewPadding();
       await t.pumpAndSettle();
-      expect(t.getBottomLeft(find.byType(FloatingNavigationBar)).dy, 590);
+      expect(t.getBottomLeft(find.byType(FloatingNavigationBar)).dy, 585);
       t.view.systemGestureInsets = const FakeViewPadding(bottom: 26);
+      await t.pumpAndSettle();
+      expect(t.getBottomLeft(find.byType(FloatingNavigationBar)).dy, 566);
       await g.set('floating', false);
       await t.pumpAndSettle();
       expect(t.getBottomLeft(find.byType(NavigationBar)).dy, 600);
@@ -278,6 +280,108 @@ void main() {
         matching: find.text('Settings'),
       );
       expect(t.getBottomLeft(settingsTab).dy, lessThan(574));
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('Favorite countdowns fit the default desktop and phone widths', (
+    t,
+  ) async {
+    await boot(t, width: 921);
+    for (final (width, visible) in [(921.0, 3), (390.0, 2), (350.0, 2)]) {
+      t.view.physicalSize = Size(width, 640);
+      await t.pumpAndSettle();
+      final favorites = find.byWidgetPredicate(
+        (w) => w is CodeLine && w.compact,
+      );
+      final last = t.getRect(favorites.at(visible - 1));
+      final viewport = t.getRect(
+        find
+            .ancestor(
+              of: favorites.first,
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+      );
+      expect(viewport.right - last.right, greaterThanOrEqualTo(12));
+    }
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'Floating dock responds to screen height, gesture and button insets',
+    (t) async {
+      await boot(t, empty: true, width: 390);
+      for (final (height, inset, gesture, gap)
+          in <(double, double, double, double)>[
+            (850, 0, 0, 20),
+            (850, 24, 16, 36),
+            (850, 0, 24, 36),
+            (850, 48, 24, 56),
+            (420, 0, 0, 12),
+            (420, 0, 18, 24),
+          ]) {
+        t.view.physicalSize = Size(390, height);
+        t.view.padding = FakeViewPadding(bottom: inset);
+        t.view.viewPadding = FakeViewPadding(bottom: inset);
+        t.view.systemGestureInsets = FakeViewPadding(bottom: gesture);
+        await t.pumpAndSettle();
+        final dock = t.getRect(find.byType(FloatingNavigationBar));
+        expect(dock.bottom, height - gap);
+      }
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Seconds and codes fade in place without retaining expired digits',
+    (t) async {
+      final g = await boot(t);
+      final line = find.byType(CodeLine).first;
+      Finder inside(Finder matching) =>
+          find.descendant(of: line, matching: matching);
+      final digits = inside(find.textContaining(RegExp(r'^\d{3} \d{3}$')));
+      final now = t.binding.clock.now().millisecondsSinceEpoch;
+      await t.pump(Duration(milliseconds: 28920 - now % 30000 + 30000));
+      await t.pump(const Duration(milliseconds: 40));
+      List<double> opacity() => t
+          .widgetList<FadeTransition>(inside(find.byType(FadeTransition)))
+          .map((w) => w.opacity.value)
+          .toList();
+      expect(opacity(), [1, closeTo(.5, .02)]);
+      await t.pump(const Duration(milliseconds: 42));
+      await t.pump(const Duration(milliseconds: 918));
+      expect(inside(find.text('1')), findsOneWidget);
+      final expired = t.widget<Text>(digits).data!;
+      final origin = t.getCenter(digits);
+      final ring = t.getCenter(inside(find.text('1')));
+      await t.pump(const Duration(milliseconds: 40));
+      expect(opacity(), everyElement(closeTo(.5, .02)));
+      expect(t.getCenter(digits), origin);
+      await t.pump(const Duration(milliseconds: 42));
+      expect(find.text(expired), findsNothing);
+      expect(inside(find.text('30')), findsOneWidget);
+      expect(inside(find.text('1')), findsNothing);
+      await t.pump(const Duration(milliseconds: 40));
+      expect(opacity(), everyElement(closeTo(.5, .02)));
+      expect(t.getCenter(inside(find.text('30'))), ring);
+      expect(inside(find.byType(FractionalTranslation)), findsNothing);
+      expect(digits, findsOneWidget);
+      await t.pump(const Duration(milliseconds: 40));
+      expect(opacity(), [1, 1]);
+      t.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await t.pump(const Duration(milliseconds: 838));
+      await t.pump(const Duration(milliseconds: 40));
+      expect(opacity(), everyElement(1));
+      await g.configure(Gate.pin, '3026');
+      g.lock();
+      await t.pump();
+      expect(
+        find.textContaining(RegExp(r'^\d{3} \d{3}$'), skipOffstage: false),
+        findsNothing,
+      );
       await t.pumpWidget(const SizedBox.shrink());
     },
   );

@@ -1,17 +1,26 @@
-# Vaultra 1.6.0
+# Vaultra 1.6.1
+
+## 下载 / Downloads
+
+| 文件 / File | 下载 / Download |
+| --- | --- |
+| Android | [APK](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-android.apk) |
+| Windows x64 安装版 / Installer | [EXE](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-windows-amd64-setup.exe) |
+| Windows x64 免安装版 / Portable | [ZIP](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-windows-amd64-portable.zip) |
+| 源码 / Source code | [ZIP](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-source.zip) |
+| 校验值 / Checksums | [SHA256SUMS.txt](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/SHA256SUMS.txt) |
+| 更新清单 / Update manifest | [JSON](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/vaultra-update.json) · [签名 / Signature](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/vaultra-update.json.sig) |
 
 ## 简体中文
 
-### 从其他验证器迁移账户
+### 启动与界面优化
 
-Windows 和 Android 的「备份」页新增「从外部应用导入」。选择正在使用的应用，按指引导出文件或二维码，再在 Vaultra 中核对账户。
+- Windows 启动后可以更快地切换页面。启用应用锁时，首次解锁后再加载验证码列表。开启液态玻璃时，顶栏按钮改用轻量高光，减少首次点击时的卡顿。
+- 验证码和倒计时秒数在原位快速淡出、淡入，圆环平滑缩短。旧验证码到期即移除。Windows 托盘小窗同步采用新动效，并遵循系统减少动画设置。
+- Android 浮动导航栏根据屏幕高度和底部手势区调整间距。贴边模式仍保持背景贴底。
+- 常用账户卡片自动适配窗口宽度，默认桌面窗口可以完整显示三张卡片。外部导入列表和指引页采用 11 款验证器的品牌图标，离线可用。
 
-- 提供 12 个导入来源，包括 Google Authenticator、LastPass、1Password、Aegis、Proton Authenticator、Bitwarden、Ente Auth、Stratum（Authenticator Pro）、andOTP、Raivo OTP、2FAS 和通用 OTPAuth 文件。
-- 支持 Google Authenticator 批量迁移二维码。两端都能读取二维码图片，Android 还可以使用相机扫描。若导出包含多张二维码，可按任意顺序读取同一批次的全部图片。
-- 支持在本机解密 Ente Auth、2FAS、Stratum、andOTP 和 Raivo OTP 的受支持备份。导出密码只用于本次解密。Aegis 请使用未加密的 JSON 文件。
-- 导入前可预览账户、重复项数量和逐条失败原因。默认合并，密钥、算法、位数和周期均相同的条目会跳过。覆盖需再次确认，并且只保留本次成功解析的唯一条目。
-
-现有 Vaultra 备份格式和 TOTP 算法保持不变。请在核对验证码前保留原验证器，确认迁移成功后妥善清理明文导出文件。详见[支持的导入格式和限制](https://github.com/SZYInnovationStudio/Vaultra/blob/v1.6.0/docs/external-import.md)。
+本次更新保留现有 TOTP 算法和备份格式。
 
 ### 安装与升级
 
@@ -25,16 +34,14 @@ Windows x64 提供安装版和免安装版。安装程序尚无 Authenticode 发
 
 ## English
 
-### Move accounts from another authenticator
+### Startup and interface improvements
 
-Open **Backups** and select **Import from another app** on Windows or Android. Choose your current app, follow its export guide, then review the accounts in Vaultra.
+- Switch pages sooner after launching Vaultra on Windows. When app lock is enabled, the code list loads after the first unlock. With Liquid Glass enabled, header buttons use lightweight highlights to reduce delays on the first click.
+- Codes and countdown digits fade out and back in without moving. The countdown ring shrinks smoothly, and expired codes disappear immediately. The Windows tray popup uses the same transitions. Both views respect the system setting for reduced motion.
+- The floating navigation bar on Android adjusts to screen height and the bottom gesture area. In edge mode, its background still extends to the bottom of the screen.
+- Favorite cards adapt to the available width so all three fit in the default desktop window. The import list and guides now show locally bundled brand icons for 11 authenticators.
 
-- Choose from 12 sources including Google Authenticator, LastPass, 1Password, Aegis, Proton Authenticator, Bitwarden, Ente Auth, Stratum (Authenticator Pro), andOTP, Raivo OTP, 2FAS and generic OTPAuth files.
-- Transfer multiple accounts with Google Authenticator migration QR codes. Both platforms can read saved QR images. Android can also scan with the camera. For multi-image exports, read all codes in the same batch in any order.
-- Open supported encrypted backups from Ente Auth, 2FAS, Stratum, andOTP and Raivo OTP locally. Vaultra uses the export password only for that import. For Aegis, export unencrypted JSON.
-- Preview accounts, duplicate counts and individual errors before importing. Merge is the default and skips entries with the same key, algorithm, digit count and period. Replace requires a second confirmation and keeps only the unique, valid entries from the import.
-
-The Vaultra backup format and TOTP algorithm are unchanged. Keep the original authenticator until you have checked the codes, then remove any plaintext exports you no longer need. See [supported formats and limits](https://github.com/SZYInnovationStudio/Vaultra/blob/v1.6.0/docs/external-import.md).
+The TOTP algorithm and backup format are unchanged.
 
 ### Installation and upgrades
 

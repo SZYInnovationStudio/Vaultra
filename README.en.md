@@ -99,6 +99,7 @@ Use PowerShell 7.4 or later on Windows. Set `JAVA_HOME` and `ANDROID_HOME`, and 
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --build-filter=lib/data/database.g.dart
+pwsh -File tool/release-notes.ps1
 flutter analyze
 flutter test
 flutter build windows --release --no-pub
@@ -106,6 +107,7 @@ pwsh -File tool/signing.ps1 -Action Android
 pwsh -File tool/package.ps1
 ```
 
+- For each release, update the version heading and both languages in `RELEASE_NOTES.md` first. The script generates a download table below the heading. Packaging also refreshes the table. Use the complete file as the GitHub Release description to include direct links to every asset.
 - Only a new distributor should run `pwsh -File tool/signing.ps1 -Action Init` once. Pin the resulting update public key in `lib/data/update_service.dart`. For an independent distribution, change the repository, package name and installer AppId as well. Existing publishers must restore their original keys. Android release builds fail without signing credentials. Use `flutter run` for development. Alternatively configure `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in local `android/key.properties` and run `flutter build apk --release`.
 - Private material lives outside the project in `%LOCALAPPDATA%\SZYInnovationStudio\VaultraKeys`. Access is restricted to the current user and Windows DPAPI protects the passwords. Copying this folder alone is insufficient for recovery on another computer. Run `pwsh -File tool/key-recovery.ps1 -Action Export -File X:\VaultraKeys.enc` on protected offline storage. Enter a separate long passphrase at the prompt and keep it separately. To recover into a new key directory, replace `Export` with `Restore`. Use `-Directory` to override the location. Never commit private keys or passwords.
 - Keep all of `build/windows/x64/runner/Release` together. Install the Microsoft Visual C++ x64 Redistributable if the runtime is missing. Packaging uses Inno Setup 6.7.3 at `%LOCALAPPDATA%\VaultraDev\InnoSetup\ISCC.exe` by default. Pass `-Compiler` for another path. Put ChineseSimplified.isl and ChineseTraditional.isl from [Inno Setup translations](https://jrsoftware.org/files/istrans/) in the compiler’s Languages directory.

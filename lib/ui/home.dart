@@ -93,7 +93,17 @@ double _bottomSafe(BuildContext c) => math.max(
   MediaQuery.systemGestureInsetsOf(c).bottom,
 );
 
-double _dockGap(BuildContext c) => math.max(10, _bottomSafe(c) + 4);
+// Position the visible dock, not its built-in padding. On short screens or
+// devices with a large navigation bar, avoid adding a second full margin.
+double _dockGap(BuildContext c) {
+  final safe = _bottomSafe(c);
+  final size = MediaQuery.sizeOf(c);
+  final height = size.height - MediaQuery.viewInsetsOf(c).bottom;
+  final room = ((height - 440) / 400).clamp(0.0, 1.0);
+  final floor = 12 + 8 * room;
+  final extra = 6 + 6 * room - ((safe - 24) / 6).clamp(0.0, 4.0);
+  return math.max(floor, safe + math.max(5.0, extra)).roundToDouble();
+}
 
 double _pageFoot(BuildContext c, GlobalState state) {
   if (!ViewScope.isMobileOf(c)) return 32;
@@ -102,6 +112,55 @@ double _pageFoot(BuildContext c, GlobalState state) {
       (floating
           ? NavigationDock.heightOf(c) + _dockGap(c)
           : 80 + _bottomSafe(c));
+}
+
+// The desktop header sits on a nearly opaque shade. On Windows, capturing
+// the whole scene for its small panes blocks the raster queue on cold start.
+// Keep Prism's sizing, hover and focus, and light the buttons locally.
+class _HeaderButtons extends StatelessWidget {
+  const _HeaderButtons({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext c) {
+    final glass = LiquidGlassScope.of(c);
+    if (!glass || !Platform.isWindows) {
+      return TonalButtonTheme(glass: glass, child: child);
+    }
+    final ultra = LiquidGlassScope.qualityOf(c) == LiquidGlassQuality.ultra;
+    final light = const Color(0xffffffff).withValues(alpha: ultra ? .22 : .14);
+    final glint = BoxDecoration(
+      borderRadius: BorderRadius.circular(100),
+      border: Border.all(color: light, width: .8),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [light, const Color(0x00ffffff), const Color(0x0affffff)],
+        stops: const [0, .52, 1],
+      ),
+    );
+    return TonalButtonTheme(
+      child: Builder(
+        builder: (context) {
+          final theme = ButtonTheme.of(context);
+          ButtonStyle lit(ButtonStyle? base) => ButtonStyle(
+            backgroundLayer: ButtonBackground((context, states, content) {
+              final pane = DecoratedBox(decoration: glint, child: content);
+              return base?.backgroundLayer?.builder(context, states, pane) ??
+                  pane;
+            }),
+          ).merge(base);
+          return ButtonTheme(
+            data: theme.copyWith(
+              icon: lit(theme.icon),
+              filled: lit(theme.filled),
+            ),
+            child: child,
+          );
+        },
+      ),
+    );
+  }
 }
 
 class Shell extends ConsumerStatefulWidget {
@@ -278,8 +337,7 @@ class _ShellState extends ConsumerState<Shell> {
                                 child: _PageBar(
                                   child: SizedBox(
                                     height: 54,
-                                    child: TonalButtonTheme(
-                                      glass: LiquidGlassScope.of(context),
+                                    child: _HeaderButtons(
                                       child: Row(
                                         children: [
                                           if (themeOpen)
@@ -473,8 +531,7 @@ class _ShellState extends ConsumerState<Shell> {
                       .copyWith(color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 26),
-                TonalButtonTheme(
-                  glass: LiquidGlassScope.of(c),
+                _HeaderButtons(
                   child: FilledButton.icon(
                     onPressed: add,
                     icon: const GlyphIcon(_plus),
@@ -493,19 +550,28 @@ class _ShellState extends ConsumerState<Shell> {
       );
     }
     final q = search.text.toLowerCase().trim();
-    final entries = g.items
-        .where(
-          (e) => [
-            e.issuer,
-            e.account,
-            e.folder,
-          ].any((v) => v.toLowerCase().contains(q)),
-        )
-        .toList();
+    final entries = q.isEmpty
+        ? g.items
+        : g.items
+              .where(
+                (e) => [
+                  e.issuer,
+                  e.account,
+                  e.folder,
+                ].any((v) => v.toLowerCase().contains(q)),
+              )
+              .toList();
     final favorites = g.favorites(entries);
     return LayoutBuilder(
       builder: (c, box) {
         final columns = mobile ? 1 : math.max(1, (box.maxWidth / 318).floor());
+        // Fit all three favorites at the default desktop size, and two
+        // on a phone. Keep horizontal scrolling for narrower viewports.
+        final slots = favorites.length.clamp(1, mobile ? 2 : 3);
+        final favoriteWidth = ((box.maxWidth - (slots - 1) * 10) / slots).clamp(
+          mobile ? 154.0 : 176.0,
+          mobile ? 181.0 : 219.0,
+        );
         return CustomScrollView(
           key: const PageStorageKey('codes'),
           slivers: [
@@ -528,16 +594,13 @@ class _ShellState extends ConsumerState<Shell> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          for (final e in favorites)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                end: 10,
-                              ),
-                              child: SizedBox(
-                                width: mobile ? 181 : 219,
-                                child: _account(c, g, e, true),
-                              ),
+                          for (final (index, e) in favorites.indexed) ...[
+                            if (index > 0) const SizedBox(width: 10),
+                            SizedBox(
+                              width: favoriteWidth,
+                              child: _account(c, g, e, true),
                             ),
+                          ],
                         ],
                       ),
                     ),
@@ -740,18 +803,68 @@ class CodeLine extends StatefulWidget {
   State<CodeLine> createState() => _CodeLineState();
 }
 
-class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
-  Timer? timer;
+// One wall-clock boundary per Flutter view, shared by favorites and the list.
+// Always sample the clock again after sleep rather than decrementing counters.
+final _secondsClock = _SecondsClock();
+const _digitFade = Duration(milliseconds: 80);
+
+class _SecondsClock extends ChangeNotifier with WidgetsBindingObserver {
+  Timer? _timer;
+
+  int get milliseconds =>
+      WidgetsBinding.instance.samplingClock.now().millisecondsSinceEpoch;
+
+  void _schedule() {
+    _timer?.cancel();
+    // Start fading while the current value is still valid. The second
+    // notification replaces it at the boundary, even after a delayed frame.
+    final remaining = 1000 - milliseconds % 1000;
+    final delay = remaining > _digitFade.inMilliseconds
+        ? remaining - _digitFade.inMilliseconds
+        : remaining + 1;
+    _timer = Timer(Duration(milliseconds: delay), () {
+      _schedule();
+      notifyListeners();
+    });
+  }
+
+  @override
+  void addListener(VoidCallback listener) {
+    if (!hasListeners) {
+      WidgetsBinding.instance.addObserver(this);
+      _schedule();
+    }
+    super.addListener(listener);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    if (!hasListeners) {
+      _timer?.cancel();
+      WidgetsBinding.instance.removeObserver(this);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed ||
+        (state == AppLifecycleState.inactive && _timer?.isActive == false)) {
+      _schedule();
+      notifyListeners();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _timer?.cancel();
+    }
+  }
+}
+
+class _CodeLineState extends State<CodeLine> {
   bool running = false;
-  int seconds = 0;
+  int seconds = 0, previous = 0, revision = 0;
   int? counter;
   String? code;
-  bool failed = false;
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
+  bool failed = false, rollover = false, fading = false;
 
   @override
   void didChangeDependencies() {
@@ -760,12 +873,20 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
     if (enabled == running) return;
     running = enabled;
     if (enabled) {
+      _secondsClock.addListener(tick);
       tick();
     } else {
-      timer?.cancel();
-      counter = null;
-      code = null;
+      _secondsClock.removeListener(tick);
+      clear();
     }
+  }
+
+  void clear() {
+    revision++;
+    counter = null;
+    code = null;
+    seconds = previous = 0;
+    failed = rollover = fading = false;
   }
 
   @override
@@ -773,66 +894,57 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
     super.didUpdateWidget(old);
     if (old.source != widget.source ||
         old.masked != widget.masked ||
+        old.digits != widget.digits ||
         old.period != widget.period) {
-      counter = null;
-      code = null;
-      failed = false;
+      clear();
       tick();
     }
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) tick();
-  }
-
   void tick() {
-    timer?.cancel();
     if (!running) return;
-    final now = DateTime.now().millisecondsSinceEpoch;
+    final now = _secondsClock.milliseconds;
     final time = now ~/ 1000, period = widget.period;
-    timer = Timer(Duration(milliseconds: 1001 - now % 1000), tick);
-    setState(() => seconds = period - time % period);
+    final next = period - time % period;
+    final fade = 1000 - now % 1000 <= _digitFade.inMilliseconds;
+    if (next != seconds || fade != fading) {
+      setState(() {
+        fading = fade;
+        if (next != seconds) previous = seconds;
+        seconds = next;
+      });
+    }
     if (widget.masked || counter == time ~/ period) return;
-    final stamp = counter = time ~/ period;
-    final source = widget.source;
-    code = null;
+    rollover = counter != null;
+    counter = time ~/ period;
+    // Retire the expired value immediately. No outgoing OTP is held by an
+    // animation, and late responses can't survive a lock or a mask toggle.
+    final request = ++revision;
+    setState(() {
+      code = null;
+      failed = false;
+    });
     widget
         .codeAt(time)
         .then(
           (value) {
-            if (mounted &&
-                counter == stamp &&
-                source == widget.source &&
-                !widget.masked) {
-              setState(() {
-                code = value;
-                failed = false;
-              });
-            }
+            if (mounted && request == revision) setState(() => code = value);
           },
-          onError: (Object e) {
-            if (mounted &&
-                counter == stamp &&
-                source == widget.source &&
-                !widget.masked) {
-              setState(() => failed = true);
-            }
+          onError: (Object error) {
+            if (mounted && request == revision) setState(() => failed = true);
           },
         );
   }
 
   @override
   void dispose() {
-    timer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
+    if (running) _secondsClock.removeListener(tick);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = context.colorScheme;
-    final color = seconds <= 5 ? cs.error : cs.primary;
     final raw = code ?? '•' * widget.digits;
     final display = widget.masked
         ? '••••••'
@@ -840,55 +952,121 @@ class _CodeLineState extends State<CodeLine> with WidgetsBindingObserver {
         ? raw
         : '${raw.substring(0, raw.length ~/ 2)} ${raw.substring(raw.length ~/ 2)}';
     if (failed) return hint(context, context.l.storageError, error: true);
+    final motion = running && !MediaQuery.disableAnimationsOf(context);
+    final digits = Text(
+      display,
+      textDirection: TextDirection.ltr,
+      style: (widget.compact ? AppTextStyle.title2 : AppTextStyle.largeTitle)
+          .of(context, emphasized: true)
+          .copyWith(
+            letterSpacing: 1.5,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+    );
     return Row(
       children: [
-        Flexible(
-          fit: FlexFit.tight,
+        Expanded(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
-                display,
-                textDirection: TextDirection.ltr,
-                style:
-                    (widget.compact
-                            ? AppTextStyle.title2
-                            : AppTextStyle.largeTitle)
-                        .of(context, emphasized: true)
-                        .copyWith(
-                          letterSpacing: 1.5,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-              ),
+              child: motion && !widget.masked
+                  ? _FadingDigits(
+                      hidden:
+                          (fading && seconds == 1) ||
+                          (rollover && code == null),
+                      child: digits,
+                    )
+                  : digits,
             ),
           ),
         ),
         _space,
-        Semantics(
-          label: context.l.seconds(context.numText(seconds)),
-          child: CustomPaint(
-            painter: _Ring(seconds / widget.period, color),
-            child: SizedBox.square(
-              dimension: widget.compact ? 29 : 37,
-              child: Center(
-                child: FittedBox(
-                  child: Text(
-                    context.numText(seconds),
-                    style: AppTextStyle.caption1
-                        .of(context, emphasized: true)
-                        .copyWith(color: color),
-                  ),
-                ),
-              ),
-            ),
-          ),
+        _Countdown(
+          seconds: seconds,
+          period: widget.period,
+          compact: widget.compact,
+          previous: motion ? previous : 0,
+          fading: motion && fading,
         ),
         if (!widget.compact) ...[
           _space,
           GlyphIcon(Glyphs.copy, color: cs.onSurfaceVariant, size: 19),
         ],
       ],
+    );
+  }
+}
+
+class _FadingDigits extends StatelessWidget {
+  const _FadingDigits({required this.hidden, required this.child});
+  final bool hidden;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: hidden ? 0 : 1,
+    duration: _digitFade,
+    curve: Curves.easeInOut,
+    child: child,
+  );
+}
+
+class _Countdown extends StatelessWidget {
+  const _Countdown({
+    required this.seconds,
+    required this.previous,
+    required this.period,
+    required this.compact,
+    required this.fading,
+  });
+  final int seconds, previous, period;
+  final bool compact, fading;
+
+  @override
+  Widget build(BuildContext c) {
+    final cs = c.colorScheme;
+    final text = c.numText(seconds);
+    final step = previous == seconds + 1;
+    final color = seconds <= 5 ? cs.error : cs.primary;
+    final style = AppTextStyle.caption1
+        .of(c, emphasized: true)
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    return Semantics(
+      label: c.l.seconds(text),
+      excludeSemantics: true,
+      child: RepaintBoundary(
+        child: SizedBox.square(
+          dimension: compact ? 29 : 37,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              TweenAnimationBuilder<double>(
+                key: ValueKey((seconds, step)),
+                duration: const Duration(milliseconds: 560),
+                curve: Curves.easeInOut,
+                tween: Tween(
+                  begin: (step ? previous : seconds) / period,
+                  end: seconds / period,
+                ),
+                builder: (_, progress, _) =>
+                    CustomPaint(painter: _Ring(progress, color)),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(5),
+                child: _FadingDigits(
+                  hidden: fading,
+                  child: Center(
+                    child: FittedBox(
+                      child: Text(text, style: style.copyWith(color: color)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -973,32 +1151,25 @@ class _SidePanel extends StatelessWidget {
                   : cs.chromeSurface,
             ),
           ),
+          // The fallback contains only a static gradient. Blend the stops
+          // directly instead of blurring the entire first frame before Mica.
           if (blurred && !mica)
             Positioned.fill(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          cs.primary,
-                          base,
-                          cs.tertiary,
-                          base,
-                          cs.secondary,
-                        ],
-                        stops: const [0, .32, .48, .78, 1],
-                      ),
-                    ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color.lerp(base, cs.primary, .20)!,
+                      Color.lerp(base, cs.primary, .04)!,
+                      Color.lerp(base, cs.tertiary, .16)!,
+                      Color.lerp(base, cs.secondary, .04)!,
+                      Color.lerp(base, cs.secondary, .18)!,
+                    ],
+                    stops: const [0, .32, .48, .78, 1],
                   ),
-                  BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 44, sigmaY: 44),
-                    child: ColoredBox(color: base.withValues(alpha: .76)),
-                  ),
-                ],
+                ),
               ),
             ),
           child,

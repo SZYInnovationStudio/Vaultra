@@ -45,9 +45,19 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   List<Account> items = [];
 
   List<Account> favorites([Iterable<Account>? entries]) {
-    final sorted = (entries ?? items).where((e) => e.favorite).toList()
-      ..sort((a, b) => b.uses.compareTo(a.uses));
-    return sorted.take(3).toList(growable: false);
+    // Keep ties in dashboard order and avoid sorting the entire vault.
+    final top = <Account>[];
+    for (final item in entries ?? items) {
+      if (!item.favorite) continue;
+      var i = top.length;
+      while (i > 0 && top[i - 1].uses < item.uses) {
+        i--;
+      }
+      if (i == 3) continue;
+      top.insert(i, item);
+      if (top.length > 3) top.removeLast();
+    }
+    return top;
   }
 
   bool locked = true, busy = false, backupFailed = false;
@@ -106,8 +116,10 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final color = await Device.wallpaper();
       if (_disposed || request != _colorRequest) return;
+      final changed = prefs.getInt('wallpaper') != color;
+      if (!changed && !wallpaperUnavailable && select == null) return;
       wallpaperUnavailable = false;
-      if (prefs.getInt('wallpaper') != color) {
+      if (changed) {
         await prefs.setInt('wallpaper', color);
       }
       if (select != null) await prefs.setInt(select, 1);
@@ -149,9 +161,14 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> init() async {
     await Device.hide(hidden);
-    items = await db.load();
+    // SQLite opens on its own isolate. Read the lock policy while it starts,
+    // but require both results before deciding whether a key can be created.
+    final (accounts, credential) = await (
+      db.load(),
+      safe.read('access.v1'),
+    ).wait;
+    items = accounts;
     secrets = await SecretService.connect(safe, empty: items.isEmpty);
-    final credential = await safe.read('access.v1');
     if (credential != null) {
       final record = jsonDecode(credential) as Map;
       gate = Gate.values.byName(record['type']);
@@ -171,7 +188,7 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
         fallback = gate;
         gate = Gate.biometric;
       }
-      await prefs.remove('bio');
+      if (prefs.containsKey('bio')) await prefs.remove('bio');
     } else if (prefs.getBool('enabled') == true) {
       throw Issue.storage;
     }

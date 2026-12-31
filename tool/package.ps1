@@ -5,6 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path $PSScriptRoot)
+& "$PSScriptRoot/release-notes.ps1"
 $versionMatch = (Select-String -Path pubspec.yaml -Pattern '^version: ([^\+]+)\+([0-9]+)').Matches
 $version = $versionMatch.Groups[1].Value
 $build = $versionMatch.Groups[2].Value

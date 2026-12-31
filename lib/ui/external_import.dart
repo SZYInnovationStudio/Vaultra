@@ -24,101 +24,70 @@ Future<void> _openImport(BuildContext c, GlobalState state) async {
 }
 
 extension _SourceGuide on ImportSource {
-  ({String title, String detail, String step, Glyph glyph, Color color})
-  describe(Strings l) {
-    final (title, detail, step, glyph, color) = switch (this) {
+  ({String title, String detail, String step}) describe(Strings l) {
+    final (title, detail, step) = switch (this) {
       ImportSource.google => (
         l.importGoogle,
         l.importGoogleSummary,
         l.importGoogleGuide,
-        _scan,
-        const Color(0xff4285f4),
       ),
       ImportSource.lastPass => (
         l.importLastPass,
         l.importLastPassSummary,
         l.importLastPassGuide,
-        _unlocked,
-        const Color(0xffdb4248),
       ),
       ImportSource.onePassword => (
         l.importOnePassword,
         l.importOnePasswordSummary,
         l.importOnePasswordGuide,
-        _lock,
-        const Color(0xff2978db),
       ),
       ImportSource.aegis => (
         l.importAegis,
         l.importAegisSummary,
         l.importAegisGuide,
-        _shield,
-        const Color(0xff1382ae),
       ),
       ImportSource.proton => (
         l.importProton,
         l.importProtonSummary,
         l.importProtonGuide,
-        _globe,
-        const Color(0xff8b62ee),
       ),
       ImportSource.bitwarden => (
         l.importBitwarden,
         l.importBitwardenSummary,
         l.importBitwardenGuide,
-        _shield,
-        const Color(0xff386be4),
       ),
       ImportSource.ente => (
         l.importEnte,
         l.importEnteSummary,
         l.importEnteGuide,
-        _clock,
-        const Color(0xffba56e1),
       ),
       ImportSource.stratum => (
         l.importStratum,
         l.importStratumSummary,
         l.importStratumGuide,
-        _layout,
-        const Color(0xff248db9),
       ),
       ImportSource.andOtp => (
         l.importAndOtp,
         l.importAndOtpSummary,
         l.importAndOtpGuide,
-        _patternGlyph,
-        const Color(0xff369764),
       ),
       ImportSource.raivo => (
         l.importRaivo,
         l.importRaivoSummary,
         l.importRaivoGuide,
-        _list,
-        const Color(0xffd54265),
       ),
       ImportSource.twoFas => (
         l.importTwoFas,
         l.importTwoFasSummary,
         l.importTwoFasGuide,
-        _glass,
-        const Color(0xffe13f4b),
       ),
       ImportSource.generic => (
         l.importGeneric,
         l.importGenericSummary,
         l.importGenericGuide,
-        _backup,
-        const Color(0xff0c9e91),
       ),
     };
-    return (
-      title: title,
-      detail: detail,
-      step: step,
-      glyph: glyph,
-      color: color,
-    );
+    return (title: title, detail: detail, step: step);
   }
 
   String next(Strings l) => switch (this) {
@@ -137,22 +106,42 @@ extension _SourceGuide on ImportSource {
   };
 
   Widget badge(BuildContext c, double size) {
-    final info = describe(c.l);
-    final dark = Theme.of(c).brightness == Brightness.dark;
-    final foreground = Color.lerp(
-      info.color,
-      dark ? const Color(0xffffffff) : const Color(0xff000000),
-      dark ? .33 : .15,
-    )!;
+    final logo = switch (this) {
+      ImportSource.google => 'google_authenticator.png',
+      ImportSource.lastPass => 'lastpass.png',
+      ImportSource.onePassword => 'onepassword.webp',
+      ImportSource.aegis => 'aegis.webp',
+      ImportSource.proton => 'proton_authenticator.webp',
+      ImportSource.bitwarden => 'bitwarden.webp',
+      ImportSource.ente => 'ente.webp',
+      ImportSource.stratum => 'authenticatorpro.webp',
+      ImportSource.andOtp => 'andotp.webp',
+      ImportSource.raivo => 'raivo.webp',
+      ImportSource.twoFas => 'auth.png',
+      ImportSource.generic => null,
+    };
     return SizedBox.square(
       dimension: size,
-      child: Surface(
-        shape: AppShape.all(size * .31),
-        color: info.color.withValues(alpha: dark ? .22 : .11),
-        child: Center(
-          child: GlyphIcon(info.glyph, size: size * .58, color: foreground),
-        ),
-      ),
+      child: logo == null
+          ? GlyphIcon(
+              const Glyph([
+                GlyphPath(
+                  'M6 2.5H14L19.5 8V20Q19.5 21.5 18 21.5H6Q4.5 21.5 4.5 20V4Q4.5 2.5 6 2.5Z',
+                ),
+                GlyphPath('M14 3V8H19 M8.5 12H15.5 M8.5 16H13', role: _line),
+              ]),
+              size: size,
+              color: c.colorScheme.primary,
+            )
+          : Padding(
+              padding: EdgeInsets.all(size * .05),
+              child: Image.asset(
+                'assets/import/logo_$logo',
+                excludeFromSemantics: true,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
     );
   }
 }

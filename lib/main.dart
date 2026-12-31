@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
-import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -54,11 +53,11 @@ Future<void> main(List<String> args) async {
   }
   await initializeDateFormatting();
   try {
-    GlobalState.instance = GlobalState(
-      await VaultDb.open(),
-      DeviceSafe(),
-      await SharedPreferences.getInstance(),
-    );
+    final (db, prefs) = await (
+      VaultDb.open(),
+      SharedPreferences.getInstance(),
+    ).wait;
+    GlobalState.instance = GlobalState(db, DeviceSafe(), prefs);
     await GlobalState.instance.init();
     const app = ProviderScope(child: Vaultra());
     if (Platform.isWindows) {

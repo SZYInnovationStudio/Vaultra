@@ -46,6 +46,36 @@ Map<String, Object?> panel({
 };
 
 void main() {
+  testWidgets('Locked startup defers the dashboard until a successful unlock', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({'locale': 'en', 'setupStep': 4});
+    final db = VaultDb(NativeDatabase.memory());
+    addTearDown(db.close);
+    final prefs = await SharedPreferences.getInstance();
+    final safe = FakeSafe();
+    final first = GlobalState(db, safe, prefs);
+    await first.init();
+    await first.configure(Gate.pin, '3079');
+    first.dispose();
+    final state = GlobalState(db, safe, prefs);
+    await state.init();
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [globalProvider.overrideWith((ref) => state)],
+        child: const Vaultra(),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(LockView), findsOneWidget);
+    expect(find.byType(Shell, skipOffstage: false), findsNothing);
+    await t.enterText(find.byType(EditableText).last, '3079');
+    await t.pumpAndSettle();
+    expect(find.byType(Shell), findsOneWidget);
+    expect(find.byType(LockView), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets(
     'Desktop controls default to off and explain the silent startup dependency',
     (t) async {

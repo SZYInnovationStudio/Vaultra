@@ -1,9 +1,17 @@
 part of '../main.dart';
 
+// The app only uses its supported locales. All visible timers share a formatter.
+final _decimalFormats = <String, NumberFormat>{};
+
 extension Labels on BuildContext {
   Strings get l => Strings.of(this);
-  String numText(num value) =>
-      NumberFormat.decimalPattern(l.localeName).format(value);
+  String numText(num value) {
+    final locale = l.localeName;
+    return (_decimalFormats[locale] ??= NumberFormat.decimalPattern(
+      locale,
+    )).format(value);
+  }
+
   String failure(Object error) => switch (error) {
     Issue.key => l.invalidKey,
     Issue.uri => l.invalidUri,

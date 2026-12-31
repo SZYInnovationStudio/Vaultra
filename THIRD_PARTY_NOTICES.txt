@@ -16,6 +16,15 @@ url_launcher, shared_preferences, path_provider, intl, crypto, path,
 flutter_secure_storage, zxing2, cryptography, archive, sodium, image, drift, sqlite3 and
 flutter_riverpod. The original authors retain their respective copyrights.
 
+Authenticator brand artwork in assets/import/ is from 2FAS Android
+by Two Factor Authentication Service, Inc. and contributors (GPL-3.0).
+https://github.com/twofas/2fas-android/tree/38c85a4ff7990a997641e37b922b0b1e1cd893f6/core/designsystem/src/main/res/drawable
+The WebP files are unchanged. The PNG files are compiled from the matching
+Android vector drawables logo_auth.xml, logo_google_authenticator.xml and
+logo_lastpass.xml. See LICENSE for the GNU General Public License.
+Product names and logos belong to their respective owners and identify
+import sources only. Their use does not imply affiliation or endorsement.
+
 The following is the upstream prism_ui NOTICE.
 prism_ui contains code adapted from these projects, each under its own license as stated in the file headers:
 
