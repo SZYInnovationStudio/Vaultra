@@ -1,6 +1,5 @@
 #include "desktop.h"
 
-#include <dwmapi.h>
 #include <flutter/method_result_functions.h>
 #include <shellapi.h>
 #include <wtsapi32.h>
@@ -93,7 +92,7 @@ void Desktop::MainCall(const flutter::MethodCall<Value>& call, Reply result) {
   } else if (name == "tray") {
     const bool enable = std::get<bool>(*args);
     if (!enable) {
-      Dismiss(false);
+      Dismiss();
       pipe_.Stop();
     }
     if (!Icon(enable)) return result->Error("tray");
@@ -104,28 +103,17 @@ void Desktop::MainCall(const flutter::MethodCall<Value>& call, Reply result) {
   } else if (name == "silent") {
     silent_ = tray_ && Registered();
     if (!silent_) return result->Error("silent");
-  } else if (name == "unlock") {
-    if (opening_ && session_ == std::get<int>(*args)) {
-      return_to_tray_ = !IsWindowVisible(main_) || IsIconic(main_);
-      ShowMain();
-    }
   } else if (name == "present") {
     const auto& data = std::get<flutter::EncodableMap>(*args);
     if (tray_ && (opening_ || visible_) &&
         std::get<int>(data.at(Value("token"))) == session_) {
-      if (return_to_tray_) {
-        // The user requested only the quick view. Don't expose the full
-        // dashboard behind it after the main window has handled the PIN.
-        const BOOL cloak = TRUE;
-        DwmSetWindowAttribute(main_, DWMWA_CLOAK, &cloak, sizeof(cloak));
-      }
       if (!pipe_.Launch(main_) ||
           !pipe_.Send({Value("present"), *args,
                        Value(static_cast<int>(anchor_.left)),
                        Value(static_cast<int>(anchor_.top)),
                        Value(static_cast<int>(anchor_.right)),
                        Value(static_cast<int>(anchor_.bottom))})) {
-        Dismiss(false);
+        Dismiss();
         ShowMain();
       }
     }
@@ -197,10 +185,11 @@ void Desktop::ShowMain() {
   silent_ = false;
   ShowWindow(main_, IsIconic(main_) ? SW_RESTORE : SW_SHOW);
   SetForegroundWindow(main_);
+  if (IsWindowVisible(main_)) host_.InvokeMethod("shown", nullptr);
 }
 
 void Desktop::HideMain() {
-  Dismiss(false);
+  Dismiss();
   host_.InvokeMethod("hidden", nullptr);
   ShowWindow(main_, SW_HIDE);
 }
@@ -246,7 +235,7 @@ bool Desktop::Handle(UINT message, WPARAM wparam, LPARAM lparam) {
       }
       return true;
     case kRestore:
-      Dismiss(false);
+      Dismiss();
       ShowMain();
       return true;
     case WM_CLOSE:
@@ -257,10 +246,13 @@ bool Desktop::Handle(UINT message, WPARAM wparam, LPARAM lparam) {
       if (tray_ && wparam == WTS_SESSION_LOCK) {
         Dismiss();
         host_.InvokeMethod("hidden", nullptr);
+      } else if (tray_ && wparam == WTS_SESSION_UNLOCK &&
+                 IsWindowVisible(main_) && !IsIconic(main_)) {
+        host_.InvokeMethod("shown", nullptr);
       }
       break;
     case WM_SIZE:
-      if (wparam == SIZE_MINIMIZED) Dismiss(false);
+      if (wparam == SIZE_MINIMIZED) Dismiss();
       break;
     case WM_DISPLAYCHANGE:
       Dismiss();
@@ -270,7 +262,7 @@ bool Desktop::Handle(UINT message, WPARAM wparam, LPARAM lparam) {
         FromPopup(std::get<flutter::EncodableList>(*packet));
       }
       if (!pipe_.Connected() && (opening_ || visible_)) {
-        Dismiss(false);
+        Dismiss();
         ShowMain();
       }
       return true;
@@ -282,18 +274,12 @@ bool Desktop::Handle(UINT message, WPARAM wparam, LPARAM lparam) {
   return false;
 }
 
-void Desktop::Dismiss(bool restore) {
+void Desktop::Dismiss() {
   if (!opening_ && !visible_) return;
   pipe_.Send({Value("clear"), Value(session_)});
   ++session_;
   visible_ = opening_ = false;
   host_.InvokeMethod("closed", nullptr);
-  if (return_to_tray_) {
-    return_to_tray_ = false;
-    if (restore) HideMain();
-    const BOOL cloak = FALSE;
-    DwmSetWindowAttribute(main_, DWMWA_CLOAK, &cloak, sizeof(cloak));
-  }
 }
 
 void Desktop::FromPopup(const flutter::EncodableList& message) {
@@ -307,7 +293,8 @@ void Desktop::FromPopup(const flutter::EncodableList& message) {
     if (std::get<bool>(message[2]))
       ignore_until_ = GetTickCount64() + GetDoubleClickTime();
     Dismiss();
-  } else if (name == "code" || (name == "copy" && visible_)) {
+  } else if (name == "code" ||
+             (visible_ && (name == "copy" || name == "verify" || name == "hello"))) {
     const int request = std::get<int>(message[2]);
     auto args = std::make_unique<Value>(
         flutter::EncodableList{Value(token), message[3]});

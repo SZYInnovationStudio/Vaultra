@@ -14,6 +14,8 @@ import '../data/database.dart';
 import '../data/device.dart';
 import '../data/secret_service.dart';
 
+part 'tray_access.dart';
+
 final globalProvider = ChangeNotifierProvider<GlobalState>(
   (ref) => GlobalState.instance,
 );
@@ -52,7 +54,9 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
   Gate gate = Gate.off;
   bool get hidden => prefs.getBool('hide') ?? true;
   Gate? fallback;
-  bool _promptActive = false;
+  bool _promptActive = false, _checkingCredential = false;
+  bool _trayWithoutAuth = false;
+  bool get trayWithoutAuth => _trayWithoutAuth;
   int get epoch => _epoch;
   bool get foreground => !_backgrounded;
   bool get needsPrompt =>
@@ -152,6 +156,8 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
       final record = jsonDecode(credential) as Map;
       gate = Gate.values.byName(record['type']);
       if (gate == Gate.off) throw Issue.storage;
+      _trayWithoutAuth =
+          !Device.mobileSecurity && record[TrayAccess.withoutAuthKey] == true;
       if (gate == Gate.biometric) {
         if (record['fallback'] != null) {
           fallback = Gate.values.byName(record['fallback']['type']);
@@ -350,6 +356,7 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
       await prefs.setBool('enabled', true);
     }
     gate = mode;
+    _trayWithoutAuth = false;
     if (mode == Gate.off) {
       locked = false;
     } else if (!foreground) {
@@ -361,8 +368,50 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  // Store consent with this app lock so changing credentials revokes it.
+  Future<void> setTrayWithoutAuth(bool enabled) async {
+    final revision = epoch;
+    bool allowed() =>
+        !Device.mobileSecurity &&
+        !locked &&
+        foreground &&
+        epoch == revision &&
+        gate != Gate.off &&
+        (!enabled || prefs.getBool(TrayAccess.trayKey) == true);
+    if (!allowed()) throw Issue.auth;
+    final raw = await safe.read('access.v1');
+    if (!allowed() || raw == null) throw Issue.auth;
+    final record = jsonDecode(raw) as Map<String, dynamic>;
+    if (record['type'] != gate.name) throw Issue.auth;
+    if (enabled) {
+      record[TrayAccess.withoutAuthKey] = true;
+    } else {
+      record.remove(TrayAccess.withoutAuthKey);
+    }
+    await safe.write('access.v1', jsonEncode(record));
+    _trayWithoutAuth = enabled;
+    notifyListeners();
+  }
+
   Future<void> verify(String input, {bool unlock = true}) async {
     final epoch = _epoch;
+    await _checkCredential(input);
+    if (epoch != _epoch || !foreground) throw Issue.auth;
+    if (unlock) _unlockVerified();
+  }
+
+  // Both surfaces share the counter and serialize attempts across windows.
+  Future<void> _checkCredential(String input) async {
+    if (_checkingCredential) throw Issue.wait;
+    _checkingCredential = true;
+    try {
+      await _compareCredential(input);
+    } finally {
+      _checkingCredential = false;
+    }
+  }
+
+  Future<void> _compareCredential(String input) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     if ((prefs.getInt('until') ?? 0) > now) throw Issue.wait;
     final stored = await safe.read('access.v1');
@@ -391,8 +440,6 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
       throw Issue.auth;
     }
     await prefs.setInt('failures', 0);
-    if (epoch != _epoch || !foreground) throw Issue.auth;
-    if (unlock) _unlockVerified();
   }
 
   void _unlockVerified() {
@@ -402,13 +449,15 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
     checkDue();
   }
 
-  Future<void> copy(Account item) async {
-    if (locked) return;
+  Future<void> copy(Account item) => _copy(item, () => !locked);
+
+  Future<void> _copy(Account item, bool Function() allowed) async {
+    if (!allowed()) return;
     final code = await secrets.code(
       item,
       DateTime.now().millisecondsSinceEpoch ~/ 1000,
     );
-    if (locked) return;
+    if (!allowed()) return;
     await Clipboard.setData(ClipboardData(text: code));
     _clear?.cancel();
     _copied = clearClipboard ? code : null;

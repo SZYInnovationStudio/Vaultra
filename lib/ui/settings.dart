@@ -67,8 +67,9 @@ Widget _settings(
   );
   final mode = _modeNames(s)[p.getInt('mode') ?? 0];
   final style = _styleNames(s)[p.getInt('style') ?? 0];
-  return ListView(
+  return _pageList(
     key: const PageStorageKey('settings'),
+    top: _pageTop(c),
     padding: EdgeInsets.only(bottom: _pageFoot(c, g)),
     children: [
       heading(c, s.appearance),
@@ -227,7 +228,9 @@ Widget _about(BuildContext c, GlobalState g) {
       ]),
     );
   });
-  return ListView(
+  return _pageList(
+    key: const PageStorageKey('about'),
+    top: _pageTop(c),
     padding: EdgeInsets.only(bottom: _pageFoot(c, g)),
     children: [
       _gap,
@@ -247,7 +250,12 @@ Widget _about(BuildContext c, GlobalState g) {
       _gap,
       group([
         row(s.source, icon: _globe, detail: s.repo, onTap: () => url(s.repo)),
-        row(s.contributors, icon: _star, detail: s.pending),
+        row(
+          s.contributors,
+          icon: _star,
+          detail: s.contributorNames,
+          trailing: const SizedBox.shrink(),
+        ),
       ]),
       heading(c, s.openSource),
       group([

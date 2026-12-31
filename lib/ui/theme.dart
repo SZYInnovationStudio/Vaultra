@@ -30,7 +30,8 @@ Widget _section(BuildContext c, Glyph glyph, String title, {Widget? action}) =>
     );
 
 class ThemeSettings extends ConsumerWidget {
-  const ThemeSettings({super.key});
+  const ThemeSettings({super.key, this.topInset = 0});
+  final double topInset;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context, g = ref.watch(globalProvider), p = g.prefs, s = c.l;
@@ -104,8 +105,9 @@ class ThemeSettings extends ConsumerWidget {
       c,
       follow ? MediaQuery.textScalerOf(c).scale(1) : scale / 100,
     );
-    return ListView(
+    return _pageList(
       key: const PageStorageKey('theme'),
+      top: topInset,
       padding: const EdgeInsets.only(top: 4, bottom: 46),
       children: [
         _Preview(prefs: p, slide: slide),

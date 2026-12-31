@@ -41,7 +41,7 @@ class QuickWindow {
   std::map<int, Reply> pending_;
   bool ready_ = false, visible_ = false;
   HWND previous_focus_ = nullptr;
-  int session_ = 0, request_ = 0;
+  int session_ = 0, request_ = 0, hello_request_ = 0;
   RECT anchor_{};
 };
 
@@ -117,6 +117,18 @@ void QuickWindow::FromMain(const flutter::EncodableList& packet) {
     } else if (name == "result") {
       const auto it = pending_.find(std::get<int>(packet[2]));
       if (it != pending_.end()) {
+        // Windows Hello temporarily owns focus. Never reveal the panel over
+        // another application if Windows declines our focus request.
+        if (it->first == hello_request_) {
+          hello_request_ = 0;
+          SetForegroundWindow(popup_);
+          if (GetForegroundWindow() != popup_) {
+            Park(true);
+            return;
+          }
+          SetFocus(controller_->view()->GetNativeWindow());
+          SetLayeredWindowAttributes(popup_, 0, 255, LWA_ALPHA);
+        }
         it->second->Success(packet[3]);
         pending_.erase(it);
       }
@@ -128,6 +140,7 @@ void QuickWindow::Park(bool notify, bool icon) {
   if (!session_) return;
   const int token = session_;
   visible_ = false;
+  hello_request_ = 0;
   KillTimer(popup_, 1);
   session_ = 0;
   SetLayeredWindowAttributes(popup_, 0, 0, LWA_ALPHA);
@@ -167,7 +180,7 @@ void QuickWindow::Position(int height) {
 }
 
 void QuickWindow::Reveal(int token) {
-  if (!token || token != session_ || !popup_) return;
+  if (!token || token != session_ || !popup_ || visible_) return;
   visible_ = true;
   previous_focus_ = GetForegroundWindow();
   SetForegroundWindow(popup_);
@@ -194,19 +207,25 @@ void QuickWindow::PopupCall(const flutter::MethodCall<Value>& call,
     if (session_ && std::get<int>(values[0]) == session_) {
       Position(std::get<int>(values[1]));
     }
-  } else if (name == "paint" && session_ && std::get<int>(*args) == session_) {
+  } else if (name == "paint" && !visible_ && session_ && std::get<int>(*args) == session_) {
     controller_->engine()->SetNextFrameCallback(
         [this, token = session_]() { Reveal(token); });
     controller_->ForceRedraw();
   } else if (name == "dismiss" && std::get<int>(*args) == session_) {
     Park(true);
-  } else if (name == "code" || name == "copy") {
+  } else if (name == "code" || name == "copy" || name == "verify" ||
+             name == "hello") {
     const auto& values = std::get<flutter::EncodableList>(*args);
     if (!session_ || std::get<int>(values[0]) != session_ ||
-        (name == "copy" && !visible_))
+        (name != "code" && (!visible_ || hello_request_ != 0)))
       return result->Success();
     const int request = ++request_;
     if (pipe_.Send({Value(name), Value(session_), Value(request), values[1]})) {
+      if (name == "hello") {
+        hello_request_ = request;
+        KillTimer(popup_, 1);
+        SetLayeredWindowAttributes(popup_, 0, 0, LWA_ALPHA);
+      }
       pending_[request] = std::move(result);
       return;
     }
@@ -270,7 +289,7 @@ LRESULT CALLBACK QuickWindow::PopupProc(HWND hwnd, UINT message, WPARAM wparam,
     case WM_ACTIVATE:
       if (LOWORD(wparam) != WA_INACTIVE) {
         SetFocus(child);
-      } else if (self->visible_) {
+      } else if (self->visible_ && !self->hello_request_) {
         // Explorer can take focus on mouse-down before sending NIN_SELECT.
         POINT cursor{};
         GetCursorPos(&cursor);

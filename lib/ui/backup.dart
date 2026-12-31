@@ -61,7 +61,9 @@ Widget _backupPolicies(BuildContext c, GlobalState g) {
 Widget _backups(BuildContext c, GlobalState g) {
   final s = c.l;
   Future<void> export({bool setup = false}) => _exportFile(c, g, setup: setup);
-  return ListView(
+  return _pageList(
+    key: const PageStorageKey('backups'),
+    top: _pageTop(c),
     padding: EdgeInsets.only(bottom: _pageFoot(c, g)),
     children: [
       Card(

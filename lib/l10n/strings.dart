@@ -990,11 +990,11 @@ abstract class Strings {
   /// **'Contributors'**
   String get contributors;
 
-  /// No description provided for @pending.
+  /// No description provided for @contributorNames.
   ///
   /// In en, this message translates to:
-  /// **'Names to be added'**
-  String get pending;
+  /// **'ShiZhongyan'**
+  String get contributorNames;
 
   /// No description provided for @license.
   ///
@@ -1739,6 +1739,36 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Could not apply this setting. Check your Windows permissions and try again.'**
   String get desktopError;
+
+  /// No description provided for @trayUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock favorites'**
+  String get trayUnlock;
+
+  /// No description provided for @trayWithoutAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip verification in the tray'**
+  String get trayWithoutAuth;
+
+  /// No description provided for @trayAuthWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone using this PC can view and copy favorite codes while Vaultra is locked. The main window stays locked.'**
+  String get trayAuthWarning;
+
+  /// No description provided for @trayAuthNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable the system tray and app lock first.'**
+  String get trayAuthNeeds;
+
+  /// No description provided for @trayAuthScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this quick view will unlock. The main window stays locked.'**
+  String get trayAuthScope;
 
   /// No description provided for @trayCopied.
   ///

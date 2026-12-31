@@ -1,5 +1,93 @@
 part of '../main.dart';
 
+double _pageTop(BuildContext c) =>
+    (ViewScope.isMobileOf(c) ? MediaQuery.paddingOf(c).top + 10 : 16) + 54 + 8;
+
+// Reserve the title for keyboard focus and ensureVisible without painting
+// an opaque header. The actual title stays above page transitions.
+class _BarClearance extends SliverPersistentHeaderDelegate {
+  const _BarClearance(this.height);
+  final double height;
+  @override
+  double get minExtent => height;
+  @override
+  double get maxExtent => height;
+  @override
+  bool shouldRebuild(_BarClearance oldDelegate) => height != oldDelegate.height;
+  @override
+  Widget build(BuildContext context, double offset, bool overlapsContent) =>
+      const SizedBox.expand();
+}
+
+Widget _pageList({
+  required Key key,
+  required double top,
+  required EdgeInsets padding,
+  required List<Widget> children,
+}) => CustomScrollView(
+  key: key,
+  slivers: [
+    if (top > 0)
+      SliverPersistentHeader(pinned: true, delegate: _BarClearance(top)),
+    SliverPadding(
+      padding: padding,
+      sliver: SliverList.list(children: children),
+    ),
+  ],
+);
+
+// The page scrolls under the title. A short gradient over the content (never
+// over the title or buttons) leaves the first row fully clear at rest.
+class _PageBar extends StatelessWidget {
+  const _PageBar({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext c) {
+    final height = _pageTop(c);
+    final base = Theme.of(c).scaffoldBackgroundColor;
+    final strong = MediaQuery.highContrastOf(c);
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            child: DecoratedBox(
+              key: const ValueKey('pageShade'),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [
+                    0,
+                    1 - 29 / height,
+                    1 - 19 / height,
+                    1 - 9 / height,
+                    1,
+                  ],
+                  colors: [
+                    base.withValues(alpha: .99),
+                    base.withValues(alpha: strong ? .99 : .96),
+                    base.withValues(alpha: strong ? .96 : .85),
+                    base.withValues(alpha: strong ? .65 : .38),
+                    base.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 8,
+            child: Listener(behavior: HitTestBehavior.opaque, child: child),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 double _bottomSafe(BuildContext c) => math.max(
   MediaQuery.viewPaddingOf(c).bottom,
   MediaQuery.systemGestureInsetsOf(c).bottom,
@@ -115,7 +203,7 @@ class _ShellState extends ConsumerState<Shell> {
         NavigationDock.insetOf(context) - NavigationDock.heightOf(context);
     final current = themeOpen ? s.theme : pages[tab].$2;
     final body = themeOpen
-        ? const ThemeSettings()
+        ? ThemeSettings(topInset: _pageTop(context))
         : switch (tab) {
             0 => _dashboard(g, add, mobile),
             1 => _backups(context, g),
@@ -136,6 +224,7 @@ class _ShellState extends ConsumerState<Shell> {
       child: Surface(
         color: mica ? const Color(0x00000000) : background,
         child: SafeArea(
+          top: !mobile,
           bottom: !showBar,
           child: Row(
             children: [
@@ -171,76 +260,83 @@ class _ShellState extends ConsumerState<Shell> {
                           padding: EdgeInsets.symmetric(
                             horizontal: mobile ? 16 : 28,
                           ),
-                          child: Column(
+                          child: Stack(
+                            fit: StackFit.expand,
                             children: [
-                              SizedBox(height: mobile ? 10 : 16),
-                              SizedBox(
-                                height: 54,
-                                child: TonalButtonTheme(
-                                  glass: LiquidGlassScope.of(context),
-                                  child: Row(
-                                    children: [
-                                      if (themeOpen)
-                                        IconButton(
-                                          tooltip: s.back,
-                                          onPressed: () => go(2),
-                                          icon: const GlyphIcon(
-                                            Glyphs.chevronBack,
-                                          ),
-                                        ),
-                                      Expanded(
-                                        child: Padding(
-                                          padding:
-                                              const EdgeInsetsDirectional.only(
-                                                start: 4,
-                                              ),
-                                          child: Text(
-                                            current,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style:
-                                                (mobile
-                                                        ? AppTextStyle.pageTitle
-                                                        : AppTextStyle.title1)
-                                                    .of(
-                                                      context,
-                                                      emphasized: true,
-                                                    ),
-                                          ),
-                                        ),
-                                      ),
-                                      if (g.gate != Gate.off)
-                                        IconButton(
-                                          onPressed: g.lock,
-                                          icon: const GlyphIcon(_lock),
-                                          tooltip: s.lock,
-                                        ),
-                                      if (tab == 0 && g.items.isNotEmpty)
-                                        Padding(
-                                          padding:
-                                              const EdgeInsetsDirectional.only(
-                                                start: 6,
-                                              ),
-                                          child: FilledButton.icon(
-                                            onPressed: add,
-                                            icon: const GlyphIcon(
-                                              _plus,
-                                              size: 19,
-                                            ),
-                                            label: Text(s.add),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
+                              _pageMotion(
+                                slide &&
+                                    !MediaQuery.disableAnimationsOf(context),
+                                KeyedSubtree(
+                                  key: ValueKey((tab, themeOpen)),
+                                  child: body,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              Expanded(
-                                child: _pageMotion(
-                                  slide,
-                                  KeyedSubtree(
-                                    key: ValueKey((tab, themeOpen)),
-                                    child: body,
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                child: _PageBar(
+                                  child: SizedBox(
+                                    height: 54,
+                                    child: TonalButtonTheme(
+                                      glass: LiquidGlassScope.of(context),
+                                      child: Row(
+                                        children: [
+                                          if (themeOpen)
+                                            IconButton(
+                                              tooltip: s.back,
+                                              onPressed: () => go(2),
+                                              icon: const GlyphIcon(
+                                                Glyphs.chevronBack,
+                                              ),
+                                            ),
+                                          Expanded(
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsetsDirectional.only(
+                                                    start: 4,
+                                                  ),
+                                              child: Text(
+                                                current,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style:
+                                                    (mobile
+                                                            ? AppTextStyle
+                                                                  .pageTitle
+                                                            : AppTextStyle
+                                                                  .title1)
+                                                        .of(
+                                                          context,
+                                                          emphasized: true,
+                                                        ),
+                                              ),
+                                            ),
+                                          ),
+                                          if (g.gate != Gate.off)
+                                            IconButton(
+                                              onPressed: g.lock,
+                                              icon: const GlyphIcon(_lock),
+                                              tooltip: s.lock,
+                                            ),
+                                          if (tab == 0 && g.items.isNotEmpty)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsetsDirectional.only(
+                                                    start: 6,
+                                                  ),
+                                              child: FilledButton.icon(
+                                                onPressed: add,
+                                                icon: const GlyphIcon(
+                                                  _plus,
+                                                  size: 19,
+                                                ),
+                                                label: Text(s.add),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -352,7 +448,10 @@ class _ShellState extends ConsumerState<Shell> {
     if (g.items.isEmpty) {
       return Center(
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: mobile ? _pageFoot(c, g) : 40),
+          padding: EdgeInsets.only(
+            top: _pageTop(c),
+            bottom: mobile ? _pageFoot(c, g) : 40,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 380),
             child: Column(
@@ -407,7 +506,12 @@ class _ShellState extends ConsumerState<Shell> {
       builder: (c, box) {
         final columns = mobile ? 1 : math.max(1, (box.maxWidth / 318).floor());
         return CustomScrollView(
+          key: const PageStorageKey('codes'),
           slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _BarClearance(_pageTop(c)),
+            ),
             SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

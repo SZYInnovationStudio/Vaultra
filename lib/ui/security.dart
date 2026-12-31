@@ -56,17 +56,48 @@ class LockView extends ConsumerWidget {
   }
 }
 
+Widget _pinInput({
+  required TextEditingController controller,
+  required FocusNode focus,
+  required int length,
+  required String message,
+  required bool busy,
+  required ValueChanged<String> onChanged,
+  required VoidCallback onEditingComplete,
+  bool compact = false,
+}) => TextField(
+  controller: controller,
+  focusNode: focus,
+  autofocus: true,
+  decoration: InputDecoration(hintText: message),
+  obscureText: true,
+  readOnly: busy,
+  enableInteractiveSelection: !compact,
+  textAlign: compact ? TextAlign.center : TextAlign.start,
+  autocorrect: false,
+  enableSuggestions: false,
+  enableIMEPersonalizedLearning: false,
+  keyboardType: TextInputType.number,
+  inputFormatters: [
+    FilteringTextInputFormatter.digitsOnly,
+    LengthLimitingTextInputFormatter(length),
+  ],
+  onChanged: onChanged,
+  onEditingComplete: onEditingComplete,
+);
+
 class GateForm extends StatefulWidget {
   const GateForm({
     super.key,
     required this.state,
     this.unlock = false,
     this.disable = false,
+    this.approveTray = false,
     this.initial = Gate.pin,
   });
   final GlobalState state;
   final Gate initial;
-  final bool unlock, disable;
+  final bool unlock, disable, approveTray;
   @override
   State<GateForm> createState() => _GateFormState();
 }
@@ -178,20 +209,12 @@ class _GateFormState extends State<GateForm>
             );
           },
           child: pin
-              ? TextField(
+              ? _pinInput(
                   controller: ctrl,
-                  focusNode: pinFocus,
-                  autofocus: true,
-                  decoration: InputDecoration(hintText: message),
-                  obscureText: true,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  enableIMEPersonalizedLearning: false,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(length),
-                  ],
+                  focus: pinFocus,
+                  length: length,
+                  message: message,
+                  busy: busy,
                   onChanged: (value) {
                     if (busy) return;
                     inputStarted();
@@ -255,6 +278,11 @@ class _GateFormState extends State<GateForm>
           await g.verify(value, unlock: widget.unlock);
         }
         if (widget.unlock || !mounted || epoch != g.epoch) return;
+        if (widget.approveTray) {
+          await g.setTrayWithoutAuth(true);
+          if (mounted) Navigator.pop(context);
+          return;
+        }
         if (widget.disable) {
           await g.configure(Gate.off, '');
           if (mounted) Navigator.pop(context);
@@ -313,6 +341,7 @@ class _GateFormState extends State<GateForm>
     final choosing = !checking && first == null, bio = mode == Gate.biometric;
     final auth = _authLabel(s);
     final content = <Widget>[
+      if (widget.approveTray) ...[hint(c, s.trayAuthWarning), _gap],
       if (checking && !widget.unlock) ...[Text(s.current), _gap],
       if (first != null) ...[Text(s.again), _gap],
       if (choosing && widget.initial != Gate.biometric) ...[
@@ -385,6 +414,8 @@ class _GateFormState extends State<GateForm>
           child: Text(
             bio
                 ? (checking ? s.retry : s.enable)
+                : widget.approveTray
+                ? s.enable
                 : widget.disable
                 ? s.disable
                 : first == null
@@ -414,7 +445,9 @@ class _GateFormState extends State<GateForm>
           )
         : sheetBody(
             c,
-            widget.disable
+            widget.approveTray
+                ? s.trayWithoutAuth
+                : widget.disable
                 ? s.disable
                 : widget.initial == Gate.biometric
                 ? auth

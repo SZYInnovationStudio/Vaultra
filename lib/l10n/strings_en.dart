@@ -484,7 +484,7 @@ class StringsEn extends Strings {
   String get contributors => 'Contributors';
 
   @override
-  String get pending => 'Names to be added';
+  String get contributorNames => 'ShiZhongyan';
 
   @override
   String get license => 'Vaultra · GNU GPL-3.0';
@@ -898,6 +898,23 @@ class StringsEn extends Strings {
   @override
   String get desktopError =>
       'Could not apply this setting. Check your Windows permissions and try again.';
+
+  @override
+  String get trayUnlock => 'Unlock favorites';
+
+  @override
+  String get trayWithoutAuth => 'Skip verification in the tray';
+
+  @override
+  String get trayAuthWarning =>
+      'Anyone using this PC can view and copy favorite codes while Vaultra is locked. The main window stays locked.';
+
+  @override
+  String get trayAuthNeeds => 'Enable the system tray and app lock first.';
+
+  @override
+  String get trayAuthScope =>
+      'Only this quick view will unlock. The main window stays locked.';
 
   @override
   String get trayCopied => 'Copied';

@@ -21,7 +21,11 @@ The interface is available in Simplified Chinese, Traditional Chinese and Englis
 
 All options under **Settings** > **Desktop enhancements** are off by default. Enable the system tray to keep Vaultra running when you close its window. Click the tray icon for favorites. Click it again, click outside the panel or press Esc to dismiss it. Right-click the icon to show or hide the main window or exit Vaultra. Windows 11 may put the icon in the overflow area. You can drag it into the notification area.
 
-The quick view shares up to three favorites with the home page. Use the arrow keys to select an account and Enter or Space to copy its code. A locked vault must be unlocked through the main window first. With codes hidden, copying reveals the selected code for five seconds. The existing clipboard clearing preference applies.
+The quick view shares up to three favorites with the home page. Use the arrow keys to select an account and Enter or Space to copy its code. With codes hidden, copying reveals the selected code for five seconds. The existing clipboard clearing preference applies.
+
+Enter your PIN in the quick view when Vaultra is locked. Closing the panel ends that access. Windows Hello uses the system verification prompt. The main window stays locked in both cases.
+
+**Skip verification in the tray** is off by default. Enable the system tray and app lock, then verify your identity to turn it on. Anyone using your Windows session can then view and copy your favorite codes even while the main window is locked. Changing your PIN or sign-in method, disabling app lock or turning off the tray revokes this permission.
 
 Enable both sign-in startup and the system tray to start silently. The first launch after enabling silent startup still shows the main window. Later Windows sign-ins can start in the tray. Opening Vaultra manually always shows the main window. Turn off sign-in startup before moving or deleting a portable copy.
 
@@ -114,4 +118,8 @@ Before distribution, use test secrets on the target systems to check camera scan
 
 Vaultra is distributed under the GNU GPL-3.0. See [LICENSE](LICENSE) for the full text. The interface uses [prism_ui 0.2.0 by chen08209 and contributors](https://github.com/chen08209/prism_ui), also licensed under GPL-3.0. The upstream NOTICE is preserved in the [third-party notices](THIRD_PARTY_NOTICES.txt). The About screen includes the license text and the dependency licenses collected by Flutter.
 
-When distributing the app with this dependency, include the corresponding complete source, build scripts, licenses and copyright notices under GPL-3.0. Check the distribution terms of the target channel and native dependencies before release. SZY Innovation Studio will add the contributor list here.
+When distributing the app with this dependency, include the corresponding complete source, build scripts, licenses and copyright notices under GPL-3.0. Check the distribution terms of the target channel and native dependencies before release.
+
+## Contributors
+
+- ShiZhongyan

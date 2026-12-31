@@ -464,7 +464,7 @@ class StringsZh extends Strings {
   String get contributors => '贡献者';
 
   @override
-  String get pending => '名单待补充';
+  String get contributorNames => 'ShiZhongyan';
 
   @override
   String get license => 'Vaultra · GNU GPL-3.0';
@@ -854,6 +854,21 @@ class StringsZh extends Strings {
 
   @override
   String get desktopError => '无法应用此桌面设置，请检查 Windows 权限后重试。';
+
+  @override
+  String get trayUnlock => '解锁常用账户';
+
+  @override
+  String get trayWithoutAuth => '托盘访问免验证';
+
+  @override
+  String get trayAuthWarning => '应用锁定时，任何使用此电脑的人都能从托盘查看和复制常用验证码。主窗口仍需解锁。';
+
+  @override
+  String get trayAuthNeeds => '请先开启系统托盘常驻和应用锁。';
+
+  @override
+  String get trayAuthScope => '仅解锁本次小窗，主窗口保持锁定。';
 
   @override
   String get trayCopied => '已复制';
@@ -1317,7 +1332,7 @@ class StringsZhTw extends StringsZh {
   String get contributors => '貢獻者';
 
   @override
-  String get pending => '名單待補充';
+  String get contributorNames => 'ShiZhongyan';
 
   @override
   String get license => 'Vaultra · GNU GPL-3.0';
@@ -1708,6 +1723,21 @@ class StringsZhTw extends StringsZh {
 
   @override
   String get desktopError => '無法套用此桌面設定，請檢查 Windows 權限後重試。';
+
+  @override
+  String get trayUnlock => '解鎖常用帳戶';
+
+  @override
+  String get trayWithoutAuth => '存取系統匣免驗證';
+
+  @override
+  String get trayAuthWarning => '應用程式鎖定時，任何使用此電腦的人都能從系統匣查看和複製常用驗證碼。主視窗仍需解鎖。';
+
+  @override
+  String get trayAuthNeeds => '請先啟用系統匣常駐和應用程式鎖。';
+
+  @override
+  String get trayAuthScope => '僅解鎖本次小視窗，主視窗保持鎖定。';
 
   @override
   String get trayCopied => '已複製';

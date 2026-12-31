@@ -19,6 +19,52 @@ import 'ui_test.dart' show boot;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'Pinned titles fade the scrolling page and keep focused controls clear',
+    (t) async {
+      final g = await boot(t, width: 390);
+      t.view.padding = const FakeViewPadding(top: 30);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Settings').last);
+      await t.pumpAndSettle();
+      final shade = find.byKey(const ValueKey('pageShade'));
+      for (final mobile in [true, false]) {
+        if (!mobile) {
+          t.view.padding = FakeViewPadding.zero;
+          t.view.physicalSize = const Size(921, 504);
+          await g.set('mode', 2);
+          await t.pumpAndSettle();
+        }
+        final start = t.getRect(shade);
+        expect(start.top, 0);
+        expect(start.height, mobile ? 102 : 78);
+        final box = t.widget<DecoratedBox>(shade).decoration as BoxDecoration;
+        final gradient = box.gradient! as LinearGradient;
+        expect(gradient.begin, Alignment.topCenter);
+        expect(gradient.end, Alignment.bottomCenter);
+        expect(gradient.colors.last.a, 0);
+        for (var i = 1; i < gradient.colors.length; i++) {
+          expect(
+            gradient.colors[i].a,
+            lessThanOrEqualTo(gradient.colors[i - 1].a),
+          );
+        }
+        final theme = find.text('Theme');
+        await t.ensureVisible(theme);
+        await t.pumpAndSettle();
+        expect(t.getTopLeft(theme).dy, greaterThanOrEqualTo(start.bottom - 1));
+        expect(theme.hitTestable(), findsOneWidget);
+        await t.drag(
+          find.byKey(const PageStorageKey('settings')),
+          const Offset(0, -92),
+        );
+        await t.pumpAndSettle();
+        expect(t.getRect(shade), start);
+        expect(t.getTopLeft(theme).dy, lessThan(start.bottom));
+      }
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
   test(
     'Local image color sampling discards transparent pixels and invalid data',
     () {

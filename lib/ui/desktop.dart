@@ -18,18 +18,22 @@ class DesktopSession with WidgetsBindingObserver {
   DesktopSession(this.state);
   final GlobalState state;
   static const channel = MethodChannel('cn.szystudio.vaultra/desktop');
-  static const trayKey = 'windowsTray',
+  static const trayKey = TrayAccess.trayKey,
+      withoutAuthKey = TrayAccess.withoutAuthKey,
       maskKey = 'windowsTrayMask',
       startupKey = 'windowsStartup',
       silentKey = 'windowsSilent',
       readyKey = 'windowsSilentReady';
-  bool enabled(String key) => state.prefs.getBool(key) ?? false;
+  bool enabled(String key) => key == withoutAuthKey
+      ? state.trayWithoutAuth
+      : state.prefs.getBool(key) ?? false;
   bool get canStartSilent => enabled(trayKey) && enabled(startupKey);
   bool get silent => canStartSilent && enabled(silentKey);
   bool get _ready => state.setupStep == GlobalState.setupComplete;
   bool _firstDisplay = false, _writing = false;
   String? _language;
-  int? _requested, _active;
+  int? _active;
+  TrayAccess? _access;
   final _reveals = <String, DateTime>{};
   List<Account>? _entries;
 
@@ -80,6 +84,7 @@ class DesktopSession with WidgetsBindingObserver {
   }
 
   void dispose() {
+    _clear();
     WidgetsBinding.instance.removeObserver(this);
     state.removeListener(_changed);
     channel.setMethodCallHandler(null);
@@ -87,6 +92,11 @@ class DesktopSession with WidgetsBindingObserver {
 
   Future<void> change(String key, bool next) async {
     if (_writing || (key == silentKey && next && !canStartSilent)) return;
+    if (key == withoutAuthKey) {
+      // Granting is handled by GateForm after a fresh challenge.
+      if (!next) await state.setTrayWithoutAuth(false);
+      return;
+    }
     _writing = true;
     final previous = enabled(key);
     final method = key == trayKey
@@ -98,6 +108,9 @@ class DesktopSession with WidgetsBindingObserver {
       if (key == trayKey && next) await _menu();
       if (method != null) await channel.invokeMethod<void>(method, next);
       try {
+        if (key == trayKey && !next && state.trayWithoutAuth) {
+          await state.setTrayWithoutAuth(false);
+        }
         if (key != maskKey) {
           _firstDisplay = false;
           await state.set(readyKey, false);
@@ -117,7 +130,9 @@ class DesktopSession with WidgetsBindingObserver {
   void didChangeLocales(List<Locale>? locales) => _changed();
 
   void _clear() {
-    _requested = _active = null;
+    _access?.close();
+    _access = null;
+    _active = null;
     _entries = null;
     _reveals.clear();
   }
@@ -128,11 +143,9 @@ class DesktopSession with WidgetsBindingObserver {
         _language != _locale.toLanguageTag()) {
       unawaited(_menu());
     }
-    if (_active != null && (state.locked || !enabled(trayKey) || !_ready)) {
+    if (_active != null && _access?.current != true) {
       _clear();
       unawaited(channel.invokeMethod<void>('dismiss'));
-    } else if (_requested != null && !state.locked && state.foreground) {
-      _present(_requested!);
     } else if (_active != null && !identical(state.items, _entries)) {
       _present(_active!);
     }
@@ -141,12 +154,11 @@ class DesktopSession with WidgetsBindingObserver {
   // Only display metadata crosses into the popup. No credential, TOTP seed,
   // encrypted key or persisted preferences object is passed to it.
   void _present(int token) {
-    if (!enabled(trayKey) || state.locked || !_ready) return;
-    _requested = null;
-    _active = token;
+    final access = _access;
+    if (_active != token || access == null || !access.current) return;
     _entries = state.items;
     final p = state.prefs;
-    final entries = state.favorites();
+    final entries = access.favorites;
     final palette = _paletteFor(p);
     unawaited(
       channel.invokeMethod<void>('present', {
@@ -161,6 +173,12 @@ class DesktopSession with WidgetsBindingObserver {
         'scale': (p.getBool('followScale') ?? true)
             ? null
             : (p.getInt('scale') ?? 100) / 100,
+        if (!access.granted) ...{
+          'locked': true,
+          'hello': state.gate == Gate.biometric,
+          if (state.gate == Gate.pin || state.fallback == Gate.pin)
+            'pinLength': state.pinLength,
+        },
         'masked': enabled(maskKey),
         'items': [
           for (final item in entries)
@@ -179,6 +197,9 @@ class DesktopSession with WidgetsBindingObserver {
   Future<Object?> handle(MethodCall call) async {
     switch (call.method) {
       case 'shown':
+        if (!state.foreground) {
+          state.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        }
         if (_firstDisplay && silent && _ready) {
           _firstDisplay = false;
           await state.set(readyKey, true);
@@ -186,6 +207,9 @@ class DesktopSession with WidgetsBindingObserver {
       case 'hidden':
         _clear();
         state.lock();
+        // SW_HIDE may leave Flutter reporting an active main window. Avoid
+        // auto-starting a main-window Hello prompt when closing to the tray.
+        state.didChangeAppLifecycleState(AppLifecycleState.hidden);
       case 'closed':
         _clear();
       case 'open':
@@ -195,35 +219,48 @@ class DesktopSession with WidgetsBindingObserver {
           return null;
         }
         final token = call.arguments as int;
-        if (state.locked || (!state.foreground && state.gate != Gate.off)) {
-          _requested = token;
-          await channel.invokeMethod<void>('unlock', token);
-        } else {
-          _present(token);
+        _active = token;
+        _access = TrayAccess(state);
+        _present(token);
+      case 'verify':
+      case 'hello':
+        final args = call.arguments as List;
+        final access = _access;
+        if (access == null ||
+            args.first != _active ||
+            !access.current ||
+            access.granted) {
+          return null;
+        }
+        try {
+          await access.verify(
+            args[1] as String,
+            lookupStrings(_locale),
+            hello: call.method == 'hello',
+          );
+          if (access != _access || !access.granted) return null;
+          _present(_active!);
+          return true;
+        } on Issue catch (issue) {
+          return issue.name;
         }
       case 'copy':
       case 'code':
         final args = call.arguments as List;
-        final token = args[0] as int, id = args[1] as String;
-        bool valid() =>
-            _active == token && enabled(trayKey) && _ready && !state.locked;
-        if (!valid()) return null;
-        final item = state.favorites().where((a) => a.id == id).firstOrNull;
-        if (item == null) return null;
+        final id = args[1] as String;
+        final access = _access;
+        if (access == null || args.first != _active || !access.granted) {
+          return null;
+        }
         if (call.method == 'copy') {
-          await state.copy(item);
-          if (!valid()) return null;
+          if (!await access.copy(id) || access != _access) return null;
           _reveals[id] = DateTime.now().add(const Duration(seconds: 5));
           return true;
         }
         if (enabled(maskKey) && _reveals[id]?.isAfter(DateTime.now()) != true) {
           return null;
         }
-        final value = await state.secrets.code(
-          item,
-          DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        );
-        return valid() ? value : null;
+        return access.code(id);
     }
     return null;
   }
@@ -259,7 +296,15 @@ class _DesktopSettingsState extends State<_DesktopSettings> {
             : (value) async {
                 setState(() => busy = true);
                 try {
-                  await d.change(key, value);
+                  if (key == DesktopSession.withoutAuthKey && value) {
+                    await showFormSheet<void>(
+                      context: c,
+                      builder: (_) =>
+                          GateForm(state: d.state, approveTray: true),
+                    );
+                  } else {
+                    await d.change(key, value);
+                  }
                 } catch (_) {
                   if (c.mounted) c.notify(s.desktopError, error: true);
                 } finally {
@@ -276,6 +321,16 @@ class _DesktopSettingsState extends State<_DesktopSettings> {
         DesktopSession.maskKey,
         detail: s.trayMaskHelp,
         available: d.enabled(DesktopSession.trayKey),
+      ),
+      toggle(
+        s.trayWithoutAuth,
+        _shield,
+        DesktopSession.withoutAuthKey,
+        detail: d.state.gate == Gate.off || !d.enabled(DesktopSession.trayKey)
+            ? s.trayAuthNeeds
+            : s.trayAuthWarning,
+        available:
+            d.state.gate != Gate.off && d.enabled(DesktopSession.trayKey),
       ),
       toggle(s.autoStart, _power, DesktopSession.startupKey),
       toggle(

@@ -32,7 +32,7 @@ class Desktop {
   void Toggle();
   void ShowMain();
   void HideMain();
-  void Dismiss(bool restore = true);
+  void Dismiss();
 
   HWND main_;
   Channel host_;
@@ -40,7 +40,7 @@ class Desktop {
   std::array<std::wstring, 4> labels_;
   const UINT explorer_ = RegisterWindowMessageW(L"TaskbarCreated");
   bool tray_ = false, silent_ = false;
-  bool opening_ = false, visible_ = false, return_to_tray_ = false;
+  bool opening_ = false, visible_ = false;
   int session_ = 0;
   ULONGLONG ignore_until_ = 0;
   RECT anchor_{};
