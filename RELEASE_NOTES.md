@@ -1,12 +1,17 @@
-# Vaultra 1.5.0
+# Vaultra 1.6.0
 
 ## 简体中文
 
-### 更新内容
+### 从其他验证器迁移账户
 
-- Windows 托盘小窗现在可以直接输入 PIN。验证通过后，原小窗会显示最多三个常用账户，主窗口保持锁定。收起小窗后，本次授权失效。Windows Hello 仍使用系统验证提示。
-- 「设置」中的「桌面端增强」新增「托盘访问免验证」，默认关闭。开启托盘常驻和应用锁后，需先验证身份才能启用。开启后，任何能操作当前 Windows 会话的人都可以查看和复制常用验证码。更换解锁方式或密码、关闭应用锁或托盘常驻都会撤销授权。
-- Windows 和 Android 的验证码、备份、设置、主题和关于页采用固定标题与渐隐遮罩。滚动时内容从标题下方滑过，键盘定位会为标题预留空间。
+Windows 和 Android 的「备份」页新增「从外部应用导入」。选择正在使用的应用，按指引导出文件或二维码，再在 Vaultra 中核对账户。
+
+- 提供 12 个导入来源，包括 Google Authenticator、LastPass、1Password、Aegis、Proton Authenticator、Bitwarden、Ente Auth、Stratum（Authenticator Pro）、andOTP、Raivo OTP、2FAS 和通用 OTPAuth 文件。
+- 支持 Google Authenticator 批量迁移二维码。两端都能读取二维码图片，Android 还可以使用相机扫描。若导出包含多张二维码，可按任意顺序读取同一批次的全部图片。
+- 支持在本机解密 Ente Auth、2FAS、Stratum、andOTP 和 Raivo OTP 的受支持备份。导出密码只用于本次解密。Aegis 请使用未加密的 JSON 文件。
+- 导入前可预览账户、重复项数量和逐条失败原因。默认合并，密钥、算法、位数和周期均相同的条目会跳过。覆盖需再次确认，并且只保留本次成功解析的唯一条目。
+
+现有 Vaultra 备份格式和 TOTP 算法保持不变。请在核对验证码前保留原验证器，确认迁移成功后妥善清理明文导出文件。详见[支持的导入格式和限制](https://github.com/SZYInnovationStudio/Vaultra/blob/v1.6.0/docs/external-import.md)。
 
 ### 安装与升级
 
@@ -20,11 +25,16 @@ Windows x64 提供安装版和免安装版。安装程序尚无 Authenticode 发
 
 ## English
 
-### Changes
+### Move accounts from another authenticator
 
-- Enter your PIN directly in the Windows tray panel to see up to three favorites. The main window stays locked. Closing the panel ends that access. Windows Hello still uses the system prompt.
-- Settings now includes Skip verification in the tray under Desktop enhancements. It is off by default. Enable the system tray and app lock, then verify your identity to turn it on. Anyone using your Windows session can then view and copy favorite codes. Changing your PIN or sign-in method, disabling app lock or turning off the tray revokes this permission.
-- On Windows and Android, the titles on the Codes, Backup, Settings, Theme and About pages stay in place as content fades underneath. Keyboard navigation keeps focused controls clear of the title.
+Open **Backups** and select **Import from another app** on Windows or Android. Choose your current app, follow its export guide, then review the accounts in Vaultra.
+
+- Choose from 12 sources including Google Authenticator, LastPass, 1Password, Aegis, Proton Authenticator, Bitwarden, Ente Auth, Stratum (Authenticator Pro), andOTP, Raivo OTP, 2FAS and generic OTPAuth files.
+- Transfer multiple accounts with Google Authenticator migration QR codes. Both platforms can read saved QR images. Android can also scan with the camera. For multi-image exports, read all codes in the same batch in any order.
+- Open supported encrypted backups from Ente Auth, 2FAS, Stratum, andOTP and Raivo OTP locally. Vaultra uses the export password only for that import. For Aegis, export unencrypted JSON.
+- Preview accounts, duplicate counts and individual errors before importing. Merge is the default and skips entries with the same key, algorithm, digit count and period. Replace requires a second confirmation and keeps only the unique, valid entries from the import.
+
+The Vaultra backup format and TOTP algorithm are unchanged. Keep the original authenticator until you have checked the codes, then remove any plaintext exports you no longer need. See [supported formats and limits](https://github.com/SZYInnovationStudio/Vaultra/blob/v1.6.0/docs/external-import.md).
 
 ### Installation and upgrades
 

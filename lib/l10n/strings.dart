@@ -1775,6 +1775,432 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Copied'**
   String get trayCopied;
+
+  /// No description provided for @importExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from another app'**
+  String get importExternal;
+
+  /// No description provided for @chooseApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an app'**
+  String get chooseApp;
+
+  /// No description provided for @chooseAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your authenticator and follow the steps to export and import your accounts.'**
+  String get chooseAppHint;
+
+  /// No description provided for @importFilePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file'**
+  String get importFilePick;
+
+  /// No description provided for @importImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a QR code image'**
+  String get importImage;
+
+  /// No description provided for @importManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter manually'**
+  String get importManual;
+
+  /// No description provided for @importPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Import preview'**
+  String get importPreview;
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm import'**
+  String get importAction;
+
+  /// No description provided for @importPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Files stay on this device. Keep exports private and delete any unencrypted copies after checking your codes.'**
+  String get importPrivacy;
+
+  /// No description provided for @importMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep existing accounts. Skip matching keys with the same algorithm, digits and period.'**
+  String get importMerge;
+
+  /// No description provided for @importStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to import {count} · Skipping {skipped} duplicates'**
+  String importStatus(String count, String skipped);
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} · Skipped {skipped} duplicates'**
+  String importDone(String count, String skipped);
+
+  /// No description provided for @importRowError.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry {row} — {reason}'**
+  String importRowError(String row, String reason);
+
+  /// No description provided for @importIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import {count}'**
+  String importIssues(String count);
+
+  /// No description provided for @importExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in Vaultra'**
+  String get importExisting;
+
+  /// No description provided for @importEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid time-based codes found.'**
+  String get importEmpty;
+
+  /// No description provided for @importUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This token type is unsupported. Use TOTP or Steam.'**
+  String get importUnsupported;
+
+  /// No description provided for @importFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported format. Choose a file or QR code in the format shown above.'**
+  String get importFormat;
+
+  /// No description provided for @importPlainAegis.
+  ///
+  /// In en, this message translates to:
+  /// **'Export an unencrypted JSON file from Aegis first.'**
+  String get importPlainAegis;
+
+  /// No description provided for @importPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'This encryption format is unsupported. Export unencrypted JSON, CSV or a list of OTPAuth links.'**
+  String get importPlain;
+
+  /// No description provided for @importSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file up to 16 MiB with at most 10,000 entries.'**
+  String get importSize;
+
+  /// No description provided for @importResources.
+  ///
+  /// In en, this message translates to:
+  /// **'The decryption settings exceed the memory or work limit. Try a plaintext export.'**
+  String get importResources;
+
+  /// No description provided for @importPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Export password'**
+  String get importPass;
+
+  /// No description provided for @importPassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password set in the source app. It is used only to open this file.'**
+  String get importPassHint;
+
+  /// No description provided for @importUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt and preview'**
+  String get importUnlock;
+
+  /// No description provided for @importBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {count} of {total} QR codes. Continue with the remaining codes from this export.'**
+  String importBatch(String count, String total);
+
+  /// No description provided for @importBatchOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is from a different export. Continue with the original set or start over.'**
+  String get importBatchOther;
+
+  /// No description provided for @importBatchRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Already read. Choose the next QR code.'**
+  String get importBatchRepeat;
+
+  /// No description provided for @importRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get importRestart;
+
+  /// No description provided for @importGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Authenticator'**
+  String get importGoogle;
+
+  /// No description provided for @importGoogleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer accounts by QR code.'**
+  String get importGoogleSummary;
+
+  /// No description provided for @importGoogleGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the menu and choose Transfer accounts, then Export accounts. Select the accounts to move.'**
+  String get importGoogleGuide;
+
+  /// No description provided for @importGoogleCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan each code from the same export, or select each QR image on this device.'**
+  String get importGoogleCamera;
+
+  /// No description provided for @importGoogleNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a saved image of each QR code in the same export.'**
+  String get importGoogleNext;
+
+  /// No description provided for @importLastPass.
+  ///
+  /// In en, this message translates to:
+  /// **'LastPass'**
+  String get importLastPass;
+
+  /// No description provided for @importLastPassSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Authenticator JSON.'**
+  String get importLastPassSummary;
+
+  /// No description provided for @importLastPassGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an unencrypted LastPass Authenticator JSON export if available. A password vault CSV alone does not contain your Authenticator accounts.'**
+  String get importLastPassGuide;
+
+  /// No description provided for @importOnePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'1Password'**
+  String get importOnePassword;
+
+  /// No description provided for @importOnePasswordSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Read codes from 1PUX or CSV.'**
+  String get importOnePasswordSummary;
+
+  /// No description provided for @importOnePasswordGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In the desktop app, choose Export for your account. Save a .1pux file or a CSV with the one-time password column.'**
+  String get importOnePasswordGuide;
+
+  /// No description provided for @importAegis.
+  ///
+  /// In en, this message translates to:
+  /// **'Aegis'**
+  String get importAegis;
+
+  /// No description provided for @importAegisSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Read an unencrypted vault.'**
+  String get importAegisSummary;
+
+  /// No description provided for @importAegisGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Settings, open Import & export and choose Export vault. Select JSON and turn off encryption for this export.'**
+  String get importAegisGuide;
+
+  /// No description provided for @importProton.
+  ///
+  /// In en, this message translates to:
+  /// **'Proton Authenticator'**
+  String get importProton;
+
+  /// No description provided for @importProtonSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Read exported OTPAuth links.'**
+  String get importProtonSummary;
+
+  /// No description provided for @importProtonGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Settings, choose Export. Save an unencrypted JSON file or a list of OTPAuth links.'**
+  String get importProtonGuide;
+
+  /// No description provided for @importBitwarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitwarden'**
+  String get importBitwarden;
+
+  /// No description provided for @importBitwardenSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Read TOTP logins from a vault.'**
+  String get importBitwardenSummary;
+
+  /// No description provided for @importBitwardenGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Export vault and save unencrypted JSON or CSV. Only logins with a TOTP field are imported.'**
+  String get importBitwardenGuide;
+
+  /// No description provided for @importEnte.
+  ///
+  /// In en, this message translates to:
+  /// **'Ente Auth'**
+  String get importEnte;
+
+  /// No description provided for @importEnteSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open encrypted or plain exports.'**
+  String get importEnteSummary;
+
+  /// No description provided for @importEnteGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Settings, open Data and choose Export codes. Save the encrypted export or a plaintext list.'**
+  String get importEnteGuide;
+
+  /// No description provided for @importStratum.
+  ///
+  /// In en, this message translates to:
+  /// **'Stratum (Authenticator Pro)'**
+  String get importStratum;
+
+  /// No description provided for @importStratumSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open JSON or .authpro backups.'**
+  String get importStratumSummary;
+
+  /// No description provided for @importStratumGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Backup and restore and save a local JSON or password-protected .authpro backup.'**
+  String get importStratumGuide;
+
+  /// No description provided for @importAndOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'andOTP'**
+  String get importAndOtp;
+
+  /// No description provided for @importAndOtpSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Read JSON or AES backups.'**
+  String get importAndOtpSummary;
+
+  /// No description provided for @importAndOtpGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Backup, create a plain JSON or password-encrypted .json.aes backup. For OpenPGP, export plain JSON first.'**
+  String get importAndOtpGuide;
+
+  /// No description provided for @importRaivo.
+  ///
+  /// In en, this message translates to:
+  /// **'Raivo OTP'**
+  String get importRaivo;
+
+  /// No description provided for @importRaivoSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the ZIP or JSON export.'**
+  String get importRaivoSummary;
+
+  /// No description provided for @importRaivoGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Export OTPs to ZIP if available. Keep the ZIP as it is or extract raivo-otp-export.json locally.'**
+  String get importRaivoGuide;
+
+  /// No description provided for @importTwoFas.
+  ///
+  /// In en, this message translates to:
+  /// **'2FAS'**
+  String get importTwoFas;
+
+  /// No description provided for @importTwoFasSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a .2fas backup.'**
+  String get importTwoFasSummary;
+
+  /// No description provided for @importTwoFasGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Open 2FAS Backup in Settings and export a local .2fas file. A list of OTPAuth links also works.'**
+  String get importTwoFasGuide;
+
+  /// No description provided for @importGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Generic OTPAuth file'**
+  String get importGeneric;
+
+  /// No description provided for @importGenericSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Read TXT, JSON or CSV files.'**
+  String get importGenericSummary;
+
+  /// No description provided for @importGenericGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Save one otpauth:// link per line, a JSON array of links or accounts, or a CSV with an OTP column.'**
+  String get importGenericGuide;
+
+  /// No description provided for @importNextFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the file below. Check the accounts in the preview before confirming.'**
+  String get importNextFile;
+
+  /// No description provided for @importNextVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the file or a list of OTPAuth links. Only verification codes and their account labels are imported.'**
+  String get importNextVault;
+
+  /// No description provided for @importNextEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the file. If it is encrypted, enter the export password to preview your accounts.'**
+  String get importNextEncrypted;
+
+  /// No description provided for @importNextGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file or QR image. To paste a link or enter a setup key, choose Enter manually.'**
+  String get importNextGeneric;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

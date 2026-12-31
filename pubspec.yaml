@@ -1,7 +1,7 @@
 name: vaultra
 description: Offline TOTP authenticator by SZY Innovation Studio.
 publish_to: none
-version: 1.5.0+7
+version: 1.6.0+8
 repository: https://github.com/SZYInnovationStudio/Vaultra
 environment:
   sdk: ^3.13.0
@@ -22,6 +22,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   crypto: ^3.0.8
   cryptography: ^2.9.0
+  archive: ^4.8.3
+  sodium: ^4.0.3
   local_auth: ^3.0.4
   local_auth_android: ^2.0.0
   camera: ^0.12.2

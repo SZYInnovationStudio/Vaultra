@@ -409,14 +409,15 @@ class _ShellState extends ConsumerState<Shell> {
                                     const SizedBox(height: 6),
                                     hint(context, s.protectHelp),
                                     const SizedBox(height: 10),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
+                                    Wrap(
+                                      alignment: WrapAlignment.end,
+                                      spacing: 10,
+                                      runSpacing: 6,
                                       children: [
                                         TextButton(
                                           onPressed: g.skip,
                                           child: Text(s.skip),
                                         ),
-                                        _space,
                                         FilledButton(
                                           onPressed: () {
                                             g.skip();

@@ -567,12 +567,26 @@ class GlobalState extends ChangeNotifier with WidgetsBindingObserver {
     checkDue();
   }
 
-  Future<void> restore(Uint8List file, String password, bool replace) async {
+  Future<void> importAccounts(
+    List<Account> accounts, {
+    required bool replace,
+  }) async {
+    if (accounts.isEmpty) throw Issue.damaged;
+    await _restore(() async => accounts, replace);
+  }
+
+  Future<void> restore(Uint8List file, String password, bool replace) =>
+      _restore(() => secrets.import(file, password), replace);
+
+  Future<void> _restore(
+    Future<List<Account>> Function() read,
+    bool replace,
+  ) async {
     if (busy || locked) throw Issue.file;
     busy = true;
     notifyListeners();
     try {
-      final decoded = await secrets.import(file, password);
+      final decoded = await read();
       if (locked) throw Issue.auth;
       final first = items.isEmpty;
       await db.restore(decoded, replace: replace);

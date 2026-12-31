@@ -70,6 +70,12 @@ Open **Theme** in **Settings**. The live preview lets you switch tabs using samp
 - On Android, **Hide in recent apps** is on by default. It uses [FLAG_SECURE](https://developer.android.com/security/fraud-prevention/activities) to restrict screenshots, recordings and task previews independently of app lock. The camera is used only to scan QR codes. No audio is recorded. File access goes through the system picker.
 - By default, Vaultra checks the clipboard 45 seconds after copying a code and clears it only if it still contains that code. If background access is unavailable, Vaultra retries when you return. This timer stops when the process exits. Clipboard history and synchronized devices may retain copies.
 
+## Import from another app
+
+Open **Backups** and choose **Import from another app**. Select your authenticator and follow the guide. Both platforms accept files and QR images. Android can also scan with the camera. For a multi-code Google Authenticator export, read every code from the same batch. Review the accounts and any failed rows before confirming.
+
+By default, Merge skips entries with the same key, algorithm, digit count and period. Replace requires a second confirmation and keeps only valid imported accounts. Export passwords are used for this import only. Plaintext exports may include other vault data. Keep them private and delete unneeded copies after checking your codes. See the [supported formats and limits](docs/external-import.md).
+
 ## Backup compatibility
 
 A `.vaultra` backup is a UTF-8 JSON file with the format identifier `vaultra-1/pbkdf2-sha256-600000/aes-256-gcm`. Each export derives a 32-byte key from the UTF-8 password and a random 16-byte salt using 600,000 iterations of PBKDF2-HMAC-SHA256. AES-256-GCM uses the format identifier as additional authenticated data. The `salt` and `data` fields are Base64-encoded. The decoded `data` contains a random 12-byte nonce, the ciphertext and a 16-byte authentication tag, in that order.
@@ -87,7 +93,7 @@ Both platforms share the Flutter interface, TOTP implementation, data model and 
 | Windows x64 | Windows 10 version 1809 or later, Visual Studio 2022 with Desktop development with C++, CMake, Windows SDK and MSVC v143 ATL |
 | Android | Package `cn.szystudio.vaultra`, minimum API 26, target API 36, JDK 21, Android SDK 36 and NDK 28.2.13676358 |
 
-Use PowerShell 7.4 or later on Windows. Set `JAVA_HOME` and `ANDROID_HOME`, and put Flutter, the JDK and OpenSSL 3 on PATH. Run these commands from the project root after setting up your keys.
+Use PowerShell 7.4 or later on Windows. Set `JAVA_HOME` and `ANDROID_HOME`, and put Flutter, the JDK and OpenSSL 3 on PATH. Building Android on Windows also needs MSYS2 Bash, GNU Make and diffutils on PATH to build the libsodium sources included with sodium. Run these commands from the project root after setting up your keys.
 
 ```powershell
 flutter pub get

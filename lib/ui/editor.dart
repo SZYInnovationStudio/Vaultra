@@ -6,8 +6,9 @@ class Editor extends ConsumerStatefulWidget {
     this.item,
     this.enterKey = false,
     this.chooseImage = false,
+    this.forImport = false,
   });
-  final bool enterKey, chooseImage;
+  final bool enterKey, chooseImage, forImport;
   final Account? item;
   @override
   ConsumerState<Editor> createState() => _EditorState();
@@ -78,6 +79,11 @@ class _EditorState extends ConsumerState<Editor> {
   }
 
   void parse(String text) {
+    if (widget.forImport) {
+      timeout?.cancel();
+      if (ModalRoute.isCurrentOf(context) == true) Navigator.pop(context, text);
+      return;
+    }
     try {
       final data = Enrollment.parse(text);
       final spec = data.spec;
@@ -141,6 +147,12 @@ class _EditorState extends ConsumerState<Editor> {
         sealedKey: old?.sealedKey ?? await g.secrets.protect(id, keyInput.text),
       );
       if (g.locked) return;
+      if (widget.forImport) {
+        item.validate();
+        keyInput.clear();
+        if (mounted) Navigator.pop(context, item);
+        return;
+      }
       await g.save(item);
       keyInput.clear();
       if (mounted) Navigator.of(context).pop();
@@ -250,7 +262,8 @@ class _EditorState extends ConsumerState<Editor> {
               keyInput,
               hidden: true,
               changed: (v) {
-                if (v.trim().toLowerCase().startsWith('otpauth://') &&
+                if (!widget.forImport &&
+                    v.trim().toLowerCase().startsWith('otpauth://') &&
                     v.contains('secret=')) {
                   parse(v);
                 }
@@ -328,7 +341,10 @@ class _EditorState extends ConsumerState<Editor> {
           ]),
           _gap,
           if (error != null) ...[hint(c, c.failure(error!), error: true), _gap],
-          FilledButton(onPressed: busy ? null : save, child: Text(s.save)),
+          FilledButton(
+            onPressed: busy ? null : save,
+            child: Text(widget.forImport ? s.importPreview : s.save),
+          ),
           if (!edit) ...[_gap, hint(c, s.microsoft)],
         ],
       ],

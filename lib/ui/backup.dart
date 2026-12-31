@@ -58,6 +58,13 @@ Widget _backupPolicies(BuildContext c, GlobalState g) {
   );
 }
 
+Widget _importMode(Strings s, bool replace, ValueChanged<bool> onChanged) =>
+    SegmentedControl<bool>(
+      segments: [(false, s.merge), (true, s.replace)],
+      value: replace,
+      onChanged: onChanged,
+    );
+
 Widget _backups(BuildContext c, GlobalState g) {
   final s = c.l;
   Future<void> export({bool setup = false}) => _exportFile(c, g, setup: setup);
@@ -111,6 +118,11 @@ Widget _backups(BuildContext c, GlobalState g) {
           s.importFile,
           icon: Glyphs.paste,
           onTap: g.busy ? null : () => _importFile(c, g),
+        ),
+        row(
+          s.importExternal,
+          icon: _scan,
+          onTap: g.busy ? null : () => _openImport(c, g),
         ),
       ]),
       _gap,
@@ -177,11 +189,7 @@ class _BackupFormState extends State<BackupForm> {
     final c = context, s = c.l;
     return sheetBody(c, importing ? s.importFile : s.exportFile, [
       if (importing) ...[
-        SegmentedControl<bool>(
-          segments: [(false, s.merge), (true, s.replace)],
-          value: replace,
-          onChanged: (v) => setState(() => replace = v),
-        ),
+        _importMode(s, replace, (v) => setState(() => replace = v)),
         _gap,
         hint(c, replace ? s.replaceHelp : s.mergeHelp, error: replace),
       ] else ...[

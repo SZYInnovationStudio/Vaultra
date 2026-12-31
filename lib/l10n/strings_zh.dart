@@ -872,6 +872,238 @@ class StringsZh extends Strings {
 
   @override
   String get trayCopied => '已复制';
+
+  @override
+  String get importExternal => '从外部应用导入';
+
+  @override
+  String get chooseApp => '选择应用';
+
+  @override
+  String get chooseAppHint => '选择你正在使用的验证器，按指引导出并导入。';
+
+  @override
+  String get importFilePick => '选择备份文件';
+
+  @override
+  String get importImage => '选择二维码图片';
+
+  @override
+  String get importManual => '手动输入';
+
+  @override
+  String get importPreview => '导入预览';
+
+  @override
+  String get importAction => '确认导入';
+
+  @override
+  String get importPrivacy => '文件仅在本机读取。请妥善保管导出文件，核对验证码后删除未加密的副本。';
+
+  @override
+  String get importMerge => '保留现有账户。密钥、算法、位数和周期均相同的条目将跳过。';
+
+  @override
+  String importStatus(String count, String skipped) {
+    return '将导入 $count 个账户，跳过 $skipped 个重复项';
+  }
+
+  @override
+  String importDone(String count, String skipped) {
+    return '已导入 $count 个账户，已跳过 $skipped 个重复项';
+  }
+
+  @override
+  String importRowError(String row, String reason) {
+    return '第 $row 项 · $reason';
+  }
+
+  @override
+  String importIssues(String count) {
+    return '无法导入 $count 项';
+  }
+
+  @override
+  String get importExisting => '已在 Vaultra 中';
+
+  @override
+  String get importEmpty => '没有找到有效的时间型验证码账户。';
+
+  @override
+  String get importUnsupported => '不支持此验证码类型。请选择 TOTP 或 Steam 账户。';
+
+  @override
+  String get importFormat => '格式不支持，请选择指引中的文件或二维码。';
+
+  @override
+  String get importPlainAegis => '请先在 Aegis 中导出未加密的 JSON 文件。';
+
+  @override
+  String get importPlain => '暂不支持这种加密格式，请先导出未加密的 JSON、CSV 或 OTPAuth 链接列表。';
+
+  @override
+  String get importSize => '请选择不超过 16 MiB 且最多含 10,000 个条目的文件。';
+
+  @override
+  String get importResources => '解密所需的内存或计算量超出限制，请改用未加密导出。';
+
+  @override
+  String get importPass => '导出密码';
+
+  @override
+  String get importPassHint => '请输入在源应用中设置的导出密码。密码仅用于本次解密，不会保存。';
+
+  @override
+  String get importUnlock => '解密并预览';
+
+  @override
+  String importBatch(String count, String total) {
+    return '已读取 $count / $total 张二维码，请继续读取同一批次的剩余二维码。';
+  }
+
+  @override
+  String get importBatchOther => '这张二维码不属于当前批次，请继续读取原批次或重新开始。';
+
+  @override
+  String get importBatchRepeat => '已读取过这张二维码，请选择下一张。';
+
+  @override
+  String get importRestart => '重新开始';
+
+  @override
+  String get importGoogle => 'Google Authenticator';
+
+  @override
+  String get importGoogleSummary => '用迁移二维码转移账户。';
+
+  @override
+  String get importGoogleGuide => '打开菜单中的“转移账号”，选择“导出账号”，勾选要迁移的账户。';
+
+  @override
+  String get importGoogleCamera => '扫描同一批次的所有二维码，或依次选择本机保存的二维码图片。';
+
+  @override
+  String get importGoogleNext => '依次选择同一批次的所有二维码图片，每次选择一张。';
+
+  @override
+  String get importLastPass => 'LastPass';
+
+  @override
+  String get importLastPassSummary => '导入验证器的 JSON 文件。';
+
+  @override
+  String get importLastPassGuide =>
+      '如有 LastPass Authenticator 的未加密 JSON 导出，请使用该文件。密码库 CSV 不包含独立验证器中的账户。';
+
+  @override
+  String get importOnePassword => '1Password';
+
+  @override
+  String get importOnePasswordSummary => '从 1PUX 或 CSV 读取验证码。';
+
+  @override
+  String get importOnePasswordGuide =>
+      '在桌面应用中为账户选择“导出”，保存为 .1pux 或含一次性密码列的 CSV 文件。';
+
+  @override
+  String get importAegis => 'Aegis';
+
+  @override
+  String get importAegisSummary => '从明文 JSON 读取账户和分组。';
+
+  @override
+  String get importAegisGuide =>
+      '在设置中打开“导入与导出”，选择“导出保险库”。选择 JSON 格式并关闭本次导出的加密选项。';
+
+  @override
+  String get importProton => 'Proton Authenticator';
+
+  @override
+  String get importProtonSummary => '读取导出的 OTPAuth 链接。';
+
+  @override
+  String get importProtonGuide => '在设置中选择“导出”，保存未加密的 JSON 文件或 OTPAuth 链接列表。';
+
+  @override
+  String get importBitwarden => 'Bitwarden';
+
+  @override
+  String get importBitwardenSummary => '从密码库读取登录验证码。';
+
+  @override
+  String get importBitwardenGuide =>
+      '选择“导出密码库”，保存未加密的 JSON 或 CSV。只导入带 TOTP 字段的登录条目。';
+
+  @override
+  String get importEnte => 'Ente Auth';
+
+  @override
+  String get importEnteSummary => '读取加密或明文导出文件。';
+
+  @override
+  String get importEnteGuide => '在“设置”的“数据”中选择“导出验证码”，保存加密导出文件或明文列表。';
+
+  @override
+  String get importStratum => 'Stratum (Authenticator Pro)';
+
+  @override
+  String get importStratumSummary => '读取 JSON 或 .authpro 备份。';
+
+  @override
+  String get importStratumGuide =>
+      '打开“备份与恢复”，在本地保存 JSON 文件或使用密码保护的 .authpro 备份。';
+
+  @override
+  String get importAndOtp => 'andOTP';
+
+  @override
+  String get importAndOtpSummary => '读取 JSON 或 AES 备份。';
+
+  @override
+  String get importAndOtpGuide =>
+      '在“备份”中创建明文 JSON 或密码加密的 .json.aes 备份。OpenPGP 文件请先转为明文 JSON。';
+
+  @override
+  String get importRaivo => 'Raivo OTP';
+
+  @override
+  String get importRaivoSummary => '读取 ZIP 或 JSON 导出文件。';
+
+  @override
+  String get importRaivoGuide =>
+      '如有“导出 OTP 到 ZIP”选项，请保存压缩包，也可在本地解压出 raivo-otp-export.json。';
+
+  @override
+  String get importTwoFas => '2FAS';
+
+  @override
+  String get importTwoFasSummary => '读取加密或明文 .2fas 备份。';
+
+  @override
+  String get importTwoFasGuide =>
+      '在设置中打开“2FAS 备份”，导出本地 .2fas 文件。也可使用 OTPAuth 链接列表。';
+
+  @override
+  String get importGeneric => '通用 OTPAuth 文件';
+
+  @override
+  String get importGenericSummary => '读取 TXT、JSON 或 CSV 文件。';
+
+  @override
+  String get importGenericGuide =>
+      '每行保存一个 otpauth:// 链接，也可使用链接或账户组成的 JSON 数组，或带 OTP 列的 CSV。';
+
+  @override
+  String get importNextFile => '在下方选择文件，在预览中核对账户后再确认导入。';
+
+  @override
+  String get importNextVault => '选择该文件或 OTPAuth 链接列表。仅导入验证码和相应的账户信息。';
+
+  @override
+  String get importNextEncrypted => '选择文件。如已加密，输入导出时设置的密码即可预览账户。';
+
+  @override
+  String get importNextGeneric => '选择文件或二维码图片。如需粘贴链接或填写密钥，请选择“手动输入”。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1741,4 +1973,236 @@ class StringsZhTw extends StringsZh {
 
   @override
   String get trayCopied => '已複製';
+
+  @override
+  String get importExternal => '從外部應用匯入';
+
+  @override
+  String get chooseApp => '選擇應用';
+
+  @override
+  String get chooseAppHint => '選擇你正在使用的驗證器，依照指引匯出並匯入。';
+
+  @override
+  String get importFilePick => '選擇備份檔案';
+
+  @override
+  String get importImage => '選擇 QR 碼圖片';
+
+  @override
+  String get importManual => '手動輸入';
+
+  @override
+  String get importPreview => '匯入預覽';
+
+  @override
+  String get importAction => '確認匯入';
+
+  @override
+  String get importPrivacy => '檔案僅在本機讀取。請妥善保管匯出檔案，核對驗證碼後刪除未加密的副本。';
+
+  @override
+  String get importMerge => '保留現有帳戶。密鑰、演算法、位數和週期均相同的項目將略過。';
+
+  @override
+  String importStatus(String count, String skipped) {
+    return '將匯入 $count 個帳戶，略過 $skipped 個重複項目';
+  }
+
+  @override
+  String importDone(String count, String skipped) {
+    return '已匯入 $count 個帳戶，已略過 $skipped 個重複項目';
+  }
+
+  @override
+  String importRowError(String row, String reason) {
+    return '第 $row 項 · $reason';
+  }
+
+  @override
+  String importIssues(String count) {
+    return '無法匯入 $count 項';
+  }
+
+  @override
+  String get importExisting => '已在 Vaultra 中';
+
+  @override
+  String get importEmpty => '找不到有效的時間型驗證碼帳戶。';
+
+  @override
+  String get importUnsupported => '不支援此驗證碼類型。請選擇 TOTP 或 Steam 帳戶。';
+
+  @override
+  String get importFormat => '格式不支援，請選擇指引中的檔案或 QR 碼。';
+
+  @override
+  String get importPlainAegis => '請先在 Aegis 中匯出未加密的 JSON 檔案。';
+
+  @override
+  String get importPlain => '暫不支援這種加密格式，請先匯出未加密的 JSON、CSV 或 OTPAuth 連結清單。';
+
+  @override
+  String get importSize => '請選擇不超過 16 MiB 且最多含 10,000 個項目的檔案。';
+
+  @override
+  String get importResources => '解密所需的記憶體或計算量超出限制，請改用未加密匯出。';
+
+  @override
+  String get importPass => '匯出密碼';
+
+  @override
+  String get importPassHint => '請輸入在來源應用中設定的匯出密碼。密碼僅用於本次解密，不會儲存。';
+
+  @override
+  String get importUnlock => '解密並預覽';
+
+  @override
+  String importBatch(String count, String total) {
+    return '已讀取 $count / $total 張 QR 碼，請繼續讀取同一批次的其餘 QR 碼。';
+  }
+
+  @override
+  String get importBatchOther => '這張 QR 碼不屬於目前批次，請繼續讀取原批次或重新開始。';
+
+  @override
+  String get importBatchRepeat => '已讀取過這張 QR 碼，請選擇下一張。';
+
+  @override
+  String get importRestart => '重新開始';
+
+  @override
+  String get importGoogle => 'Google Authenticator';
+
+  @override
+  String get importGoogleSummary => '用遷移 QR 碼轉移帳戶。';
+
+  @override
+  String get importGoogleGuide => '開啟選單中的「轉移帳戶」，選擇「匯出帳戶」，勾選要遷移的帳戶。';
+
+  @override
+  String get importGoogleCamera => '掃描同一批次的所有 QR 碼，或依序選擇本機儲存的 QR 碼圖片。';
+
+  @override
+  String get importGoogleNext => '依序選擇同一批次的所有 QR 碼圖片，每次選擇一張。';
+
+  @override
+  String get importLastPass => 'LastPass';
+
+  @override
+  String get importLastPassSummary => '匯入驗證器的 JSON 檔案。';
+
+  @override
+  String get importLastPassGuide =>
+      '如有 LastPass Authenticator 的未加密 JSON 匯出，請使用該檔案。密碼庫 CSV 不含獨立驗證器中的帳戶。';
+
+  @override
+  String get importOnePassword => '1Password';
+
+  @override
+  String get importOnePasswordSummary => '從 1PUX 或 CSV 讀取驗證碼。';
+
+  @override
+  String get importOnePasswordGuide =>
+      '在桌面應用中為帳戶選擇「匯出」，儲存為 .1pux 或含一次性密碼欄的 CSV 檔案。';
+
+  @override
+  String get importAegis => 'Aegis';
+
+  @override
+  String get importAegisSummary => '從明文 JSON 讀取帳戶和群組。';
+
+  @override
+  String get importAegisGuide =>
+      '在設定中開啟「匯入與匯出」，選擇「匯出保險庫」。選擇 JSON 格式並關閉本次匯出的加密選項。';
+
+  @override
+  String get importProton => 'Proton Authenticator';
+
+  @override
+  String get importProtonSummary => '讀取匯出的 OTPAuth 連結。';
+
+  @override
+  String get importProtonGuide => '在設定中選擇「匯出」，儲存未加密的 JSON 檔案或 OTPAuth 連結清單。';
+
+  @override
+  String get importBitwarden => 'Bitwarden';
+
+  @override
+  String get importBitwardenSummary => '從密碼庫讀取登入驗證碼。';
+
+  @override
+  String get importBitwardenGuide =>
+      '選擇「匯出密碼庫」，儲存未加密的 JSON 或 CSV。僅匯入含 TOTP 欄位的登入項目。';
+
+  @override
+  String get importEnte => 'Ente Auth';
+
+  @override
+  String get importEnteSummary => '讀取加密或明文匯出檔案。';
+
+  @override
+  String get importEnteGuide => '在「設定」的「資料」中選擇「匯出驗證碼」，儲存加密匯出檔案或明文清單。';
+
+  @override
+  String get importStratum => 'Stratum (Authenticator Pro)';
+
+  @override
+  String get importStratumSummary => '讀取 JSON 或 .authpro 備份。';
+
+  @override
+  String get importStratumGuide =>
+      '開啟「備份與還原」，在本機儲存 JSON 檔案或受密碼保護的 .authpro 備份。';
+
+  @override
+  String get importAndOtp => 'andOTP';
+
+  @override
+  String get importAndOtpSummary => '讀取 JSON 或 AES 備份。';
+
+  @override
+  String get importAndOtpGuide =>
+      '在「備份」中建立明文 JSON 或密碼加密的 .json.aes 備份。OpenPGP 檔案請先轉為明文 JSON。';
+
+  @override
+  String get importRaivo => 'Raivo OTP';
+
+  @override
+  String get importRaivoSummary => '讀取 ZIP 或 JSON 匯出檔案。';
+
+  @override
+  String get importRaivoGuide =>
+      '如有「匯出 OTP 到 ZIP」選項，請儲存壓縮檔，也可在本機解壓縮取得 raivo-otp-export.json。';
+
+  @override
+  String get importTwoFas => '2FAS';
+
+  @override
+  String get importTwoFasSummary => '讀取加密或明文 .2fas 備份。';
+
+  @override
+  String get importTwoFasGuide =>
+      '在設定中開啟「2FAS 備份」，匯出本機 .2fas 檔案。也可使用 OTPAuth 連結清單。';
+
+  @override
+  String get importGeneric => '通用 OTPAuth 檔案';
+
+  @override
+  String get importGenericSummary => '讀取 TXT、JSON 或 CSV 檔案。';
+
+  @override
+  String get importGenericGuide =>
+      '每行儲存一個 otpauth:// 連結，也可使用連結或帳戶組成的 JSON 陣列，或含 OTP 欄的 CSV。';
+
+  @override
+  String get importNextFile => '在下方選擇檔案，在預覽中核對帳戶後再確認匯入。';
+
+  @override
+  String get importNextVault => '選擇該檔案或 OTPAuth 連結清單。僅匯入驗證碼和對應的帳戶資訊。';
+
+  @override
+  String get importNextEncrypted => '選擇檔案。如已加密，輸入匯出時設定的密碼即可預覽帳戶。';
+
+  @override
+  String get importNextGeneric => '選擇檔案或 QR 碼圖片。如需貼上連結或填寫密鑰，請選擇「手動輸入」。';
 }

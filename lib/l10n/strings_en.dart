@@ -918,4 +918,256 @@ class StringsEn extends Strings {
 
   @override
   String get trayCopied => 'Copied';
+
+  @override
+  String get importExternal => 'Import from another app';
+
+  @override
+  String get chooseApp => 'Choose an app';
+
+  @override
+  String get chooseAppHint =>
+      'Choose your authenticator and follow the steps to export and import your accounts.';
+
+  @override
+  String get importFilePick => 'Choose a backup file';
+
+  @override
+  String get importImage => 'Choose a QR code image';
+
+  @override
+  String get importManual => 'Enter manually';
+
+  @override
+  String get importPreview => 'Import preview';
+
+  @override
+  String get importAction => 'Confirm import';
+
+  @override
+  String get importPrivacy =>
+      'Files stay on this device. Keep exports private and delete any unencrypted copies after checking your codes.';
+
+  @override
+  String get importMerge =>
+      'Keep existing accounts. Skip matching keys with the same algorithm, digits and period.';
+
+  @override
+  String importStatus(String count, String skipped) {
+    return 'Ready to import $count · Skipping $skipped duplicates';
+  }
+
+  @override
+  String importDone(String count, String skipped) {
+    return 'Imported $count · Skipped $skipped duplicates';
+  }
+
+  @override
+  String importRowError(String row, String reason) {
+    return 'Entry $row — $reason';
+  }
+
+  @override
+  String importIssues(String count) {
+    return 'Could not import $count';
+  }
+
+  @override
+  String get importExisting => 'Already in Vaultra';
+
+  @override
+  String get importEmpty => 'No valid time-based codes found.';
+
+  @override
+  String get importUnsupported =>
+      'This token type is unsupported. Use TOTP or Steam.';
+
+  @override
+  String get importFormat =>
+      'Unsupported format. Choose a file or QR code in the format shown above.';
+
+  @override
+  String get importPlainAegis =>
+      'Export an unencrypted JSON file from Aegis first.';
+
+  @override
+  String get importPlain =>
+      'This encryption format is unsupported. Export unencrypted JSON, CSV or a list of OTPAuth links.';
+
+  @override
+  String get importSize =>
+      'Choose a file up to 16 MiB with at most 10,000 entries.';
+
+  @override
+  String get importResources =>
+      'The decryption settings exceed the memory or work limit. Try a plaintext export.';
+
+  @override
+  String get importPass => 'Export password';
+
+  @override
+  String get importPassHint =>
+      'Enter the password set in the source app. It is used only to open this file.';
+
+  @override
+  String get importUnlock => 'Decrypt and preview';
+
+  @override
+  String importBatch(String count, String total) {
+    return 'Read $count of $total QR codes. Continue with the remaining codes from this export.';
+  }
+
+  @override
+  String get importBatchOther =>
+      'This code is from a different export. Continue with the original set or start over.';
+
+  @override
+  String get importBatchRepeat => 'Already read. Choose the next QR code.';
+
+  @override
+  String get importRestart => 'Start over';
+
+  @override
+  String get importGoogle => 'Google Authenticator';
+
+  @override
+  String get importGoogleSummary => 'Transfer accounts by QR code.';
+
+  @override
+  String get importGoogleGuide =>
+      'Open the menu and choose Transfer accounts, then Export accounts. Select the accounts to move.';
+
+  @override
+  String get importGoogleCamera =>
+      'Scan each code from the same export, or select each QR image on this device.';
+
+  @override
+  String get importGoogleNext =>
+      'Select a saved image of each QR code in the same export.';
+
+  @override
+  String get importLastPass => 'LastPass';
+
+  @override
+  String get importLastPassSummary => 'Read Authenticator JSON.';
+
+  @override
+  String get importLastPassGuide =>
+      'Use an unencrypted LastPass Authenticator JSON export if available. A password vault CSV alone does not contain your Authenticator accounts.';
+
+  @override
+  String get importOnePassword => '1Password';
+
+  @override
+  String get importOnePasswordSummary => 'Read codes from 1PUX or CSV.';
+
+  @override
+  String get importOnePasswordGuide =>
+      'In the desktop app, choose Export for your account. Save a .1pux file or a CSV with the one-time password column.';
+
+  @override
+  String get importAegis => 'Aegis';
+
+  @override
+  String get importAegisSummary => 'Read an unencrypted vault.';
+
+  @override
+  String get importAegisGuide =>
+      'In Settings, open Import & export and choose Export vault. Select JSON and turn off encryption for this export.';
+
+  @override
+  String get importProton => 'Proton Authenticator';
+
+  @override
+  String get importProtonSummary => 'Read exported OTPAuth links.';
+
+  @override
+  String get importProtonGuide =>
+      'In Settings, choose Export. Save an unencrypted JSON file or a list of OTPAuth links.';
+
+  @override
+  String get importBitwarden => 'Bitwarden';
+
+  @override
+  String get importBitwardenSummary => 'Read TOTP logins from a vault.';
+
+  @override
+  String get importBitwardenGuide =>
+      'Choose Export vault and save unencrypted JSON or CSV. Only logins with a TOTP field are imported.';
+
+  @override
+  String get importEnte => 'Ente Auth';
+
+  @override
+  String get importEnteSummary => 'Open encrypted or plain exports.';
+
+  @override
+  String get importEnteGuide =>
+      'In Settings, open Data and choose Export codes. Save the encrypted export or a plaintext list.';
+
+  @override
+  String get importStratum => 'Stratum (Authenticator Pro)';
+
+  @override
+  String get importStratumSummary => 'Open JSON or .authpro backups.';
+
+  @override
+  String get importStratumGuide =>
+      'Open Backup and restore and save a local JSON or password-protected .authpro backup.';
+
+  @override
+  String get importAndOtp => 'andOTP';
+
+  @override
+  String get importAndOtpSummary => 'Read JSON or AES backups.';
+
+  @override
+  String get importAndOtpGuide =>
+      'Under Backup, create a plain JSON or password-encrypted .json.aes backup. For OpenPGP, export plain JSON first.';
+
+  @override
+  String get importRaivo => 'Raivo OTP';
+
+  @override
+  String get importRaivoSummary => 'Open the ZIP or JSON export.';
+
+  @override
+  String get importRaivoGuide =>
+      'Use Export OTPs to ZIP if available. Keep the ZIP as it is or extract raivo-otp-export.json locally.';
+
+  @override
+  String get importTwoFas => '2FAS';
+
+  @override
+  String get importTwoFasSummary => 'Open a .2fas backup.';
+
+  @override
+  String get importTwoFasGuide =>
+      'Open 2FAS Backup in Settings and export a local .2fas file. A list of OTPAuth links also works.';
+
+  @override
+  String get importGeneric => 'Generic OTPAuth file';
+
+  @override
+  String get importGenericSummary => 'Read TXT, JSON or CSV files.';
+
+  @override
+  String get importGenericGuide =>
+      'Save one otpauth:// link per line, a JSON array of links or accounts, or a CSV with an OTP column.';
+
+  @override
+  String get importNextFile =>
+      'Select the file below. Check the accounts in the preview before confirming.';
+
+  @override
+  String get importNextVault =>
+      'Select the file or a list of OTPAuth links. Only verification codes and their account labels are imported.';
+
+  @override
+  String get importNextEncrypted =>
+      'Select the file. If it is encrypted, enter the export password to preview your accounts.';
+
+  @override
+  String get importNextGeneric =>
+      'Choose a file or QR image. To paste a link or enter a setup key, choose Enter manually.';
 }

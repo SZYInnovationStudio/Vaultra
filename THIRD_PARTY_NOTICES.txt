@@ -13,7 +13,7 @@ notices collected by the Flutter tool. See pubspec.lock for exact versions.
 
 Principal dependencies include Flutter, camera, local_auth, file_selector,
 url_launcher, shared_preferences, path_provider, intl, crypto, path,
-flutter_secure_storage, zxing2, cryptography, image, drift, sqlite3 and
+flutter_secure_storage, zxing2, cryptography, archive, sodium, image, drift, sqlite3 and
 flutter_riverpod. The original authors retain their respective copyrights.
 
 The following is the upstream prism_ui NOTICE.
@@ -25,3 +25,22 @@ prism_ui contains code adapted from these projects, each under its own license a
 - lib/navigator_resizable.dart: navigator_resizable, Copyright (c) 2024 Daichi Fujita, MIT License
 - shaders/ink_sparkle.frag: Flutter, Copyright 2013 The Flutter Authors, BSD 3-Clause License
 
+libsodium 1.0.22
+/*
+ * ISC License
+ *
+ * Copyright (c) 2013-2026
+ * Frank Denis <j at pureftpd dot org>
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */

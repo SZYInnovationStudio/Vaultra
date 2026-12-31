@@ -95,6 +95,22 @@ class SecretService {
   Future<List<int>> _secret(Account item) =>
       _open(item.sealedKey, _installationKey, item.id);
 
+  /// Transient comparison only. Labels and random IDs vary between exports.
+  Future<String> tokenIdentity(Account item) async {
+    final bytes = await _secret(item);
+    try {
+      final digest = await Sha256().hash(bytes);
+      return [
+        item.algorithm,
+        item.digits,
+        item.period,
+        base64Encode(digest.bytes),
+      ].join('/');
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+    }
+  }
+
   Future<String> code(Account item, int seconds) async =>
       item.spec.generate(await _secret(item), seconds);
 

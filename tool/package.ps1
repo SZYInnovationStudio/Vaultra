@@ -14,9 +14,24 @@ $dest = Join-Path $PWD "dist\v$version"
 $release = (Resolve-Path 'build/windows/x64/runner/Release').Path
 $win = Get-Item -LiteralPath "$release\vaultra.exe"
 if ($win.VersionInfo.FileVersion -ne "$version+$build") { throw 'Wrong Windows version' }
-foreach ($item in 'data\app.so','flutter_windows.dll','sqlite3.dll','local_auth_windows_plugin.dll') {
+foreach ($item in 'data\app.so','flutter_windows.dll','sqlite3.dll','libsodium.dll','local_auth_windows_plugin.dll') {
     if (!(Test-Path -LiteralPath "$release\$item")) {throw "Missing $item"}
 }
+# Flutter tests can leave a native asset map containing absolute development
+# paths in the shared output. Use the map belonging to the exact Windows AOT.
+$appHash = (Get-FileHash -LiteralPath "$release\data\app.so").Hash
+$nativeMap = Get-ChildItem -Path '.dart_tool/flutter_build/*/native_assets.json' -File |
+    Where-Object {
+        $app = Join-Path $_.Directory.FullName 'app.so'
+        (Test-Path -LiteralPath $app) -and (Get-FileHash -LiteralPath $app).Hash -eq $appHash
+    } | Select-Object -First 1
+if (!$nativeMap) {throw 'No native assets map matching the Windows build'}
+$nativeLibraries = (Get-Content -LiteralPath $nativeMap.FullName -Raw | ConvertFrom-Json).'native-assets'.windows_x64
+if ($nativeLibraries.'package:sodium/libsodium'[1] -ne 'libsodium.dll' -or
+    $nativeLibraries.'package:sqlite3/src/ffi/libsqlite3.g.dart'[1] -ne 'sqlite3.dll') {
+    throw 'Unexpected Windows library paths'
+}
+Copy-Item -LiteralPath $nativeMap.FullName -Destination "$release\native_assets.json" -Force
 $tools = Join-Path $env:ANDROID_HOME 'build-tools\36.0.0'
 $apk = 'build\app\outputs\flutter-apk\app-release.apk'
 $badging = & "$tools\aapt.exe" dump badging $apk
@@ -58,7 +73,7 @@ foreach ($file in Get-ChildItem -LiteralPath $release -Recurse -File) {
     if ($relative -match 'installed\.marker|unins\d+\.exe') {throw 'Installation files in portable build'}
     $portable[$relative]=$file.FullName
 }
-foreach ($name in 'README.md','README.en.md','RELEASE_NOTES.md','pubspec.lock','LICENSE','THIRD_PARTY_NOTICES.txt') {
+foreach ($name in 'README.md','README.en.md','RELEASE_NOTES.md','docs/external-import.md','docs/windows-desktop.md','pubspec.lock','LICENSE','THIRD_PARTY_NOTICES.txt') {
     $portable[$name]=(Resolve-Path -LiteralPath $name).Path
 }
 Write-VaultraZip "$prefix-windows-amd64-portable.zip" $portable

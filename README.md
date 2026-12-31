@@ -70,6 +70,12 @@ Vaultra 是 **SZY 创新工作室** 为 Windows 和 Android 开发的离线双�
 - Android 的「后台隐藏内容」默认开启，通过 [FLAG_SECURE](https://developer.android.com/security/fraud-prevention/activities) 限制截屏、录屏和任务预览。此开关与进入密码独立。相机仅用于扫码，不录音。文件访问经系统选择器授权。
 - 默认在复制后 45 秒检查剪贴板，只清除内容仍与该验证码相同的文本。后台无法读取时，恢复应用会重试。进程退出后无法定时清除，剪贴板历史及其他设备的同步记录可能仍有副本。
 
+## 从外部应用导入
+
+进入「备份」中的「从外部应用导入」，选择来源并按指引操作。Windows 和 Android 都可选择本地文件或二维码图片，Android 也支持相机扫码。Google Authenticator 分批显示二维码时，需读取同一批次的全部图片。确认前请核对预览中的账户和失败项目。
+
+外部导入默认合并，密钥、算法、位数和周期相同的账户仅保留一份。选择覆盖并再次确认后，现有账户会被本次可导入的条目替换。外部文件的解密密码只用于本次导入。明文导出可能包含密码库的其他信息，请妥善保管，核验后删除不再需要的副本。格式和限制见[外部导入说明](docs/external-import.md)。
+
 ## 备份互通
 
 备份以 `.vaultra` 保存，外层为 UTF-8 JSON。版本标识为 `vaultra-1/pbkdf2-sha256-600000/aes-256-gcm`。每次使用随机的 16 字节盐、UTF-8 密码、PBKDF2-HMAC-SHA256 的 600,000 次迭代生成 32 字节密钥。密文使用 AES-256-GCM，版本标识作为附加认证数据。`salt` 和 `data` 使用 Base64，后者依次包含 12 字节随机 nonce、密文和 16 字节认证标签。
@@ -87,7 +93,7 @@ Vaultra 是 **SZY 创新工作室** 为 Windows 和 Android 开发的离线双�
 | Windows x64 | 目标 Windows 10 1809 或更高版本，Visual Studio 2022 C++ 桌面工具、CMake、Windows SDK、MSVC v143 ATL |
 | Android | 包名 `cn.szystudio.vaultra`，最低 API 26，目标 API 36，JDK 21、Android SDK 36、NDK 28.2.13676358 |
 
-在项目根目录使用 Windows PowerShell 7.4 及以上版本，配置好 `JAVA_HOME`、`ANDROID_HOME`，将 Flutter、JDK 和 OpenSSL 3 加入 PATH。构建应用前运行以下命令。
+在项目根目录使用 Windows PowerShell 7.4 及以上版本，配置好 `JAVA_HOME`、`ANDROID_HOME`，将 Flutter、JDK 和 OpenSSL 3 加入 PATH。在 Windows 上构建 Android 版还需在 PATH 中提供 MSYS2 的 Bash、GNU Make 和 diffutils，以便编译随 sodium 包提供的 libsodium 源码。构建应用前运行以下命令。
 
 ```powershell
 flutter pub get

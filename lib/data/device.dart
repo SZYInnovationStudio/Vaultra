@@ -147,7 +147,10 @@ class Device {
     }
   }
 
-  static Future<Uint8List?> pick({bool image = false}) async {
+  static Future<Uint8List?> pick({
+    bool image = false,
+    bool external = false,
+  }) async {
     if (Platform.isAndroid) {
       return channel.invokeMethod<Uint8List>('pick', image);
     }
@@ -156,6 +159,24 @@ class Device {
         XTypeGroup(
           extensions: image
               ? ['jpg', 'jpeg', 'png', 'bmp', 'webp']
+              : external
+              ? [
+                  'json',
+                  'txt',
+                  'csv',
+                  'zip',
+                  '2fas',
+                  '1pux',
+                  'authpro',
+                  'aes',
+                  'bin',
+                  'otp',
+                  'otpauth',
+                  'export',
+                  'backup',
+                  'stratum',
+                  'enc',
+                ]
               : ['vaultra', 'json'],
         ),
       ],
