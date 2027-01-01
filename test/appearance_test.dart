@@ -20,6 +20,74 @@ import 'ui_test.dart' show boot;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
+    'Slide moves both pages according to tab order on phone and desktop',
+    (t) async {
+      final g = await boot(t, width: 390);
+      await g.set('slide', true);
+      await t.pumpAndSettle();
+      for (final width in [390.0, 1100.0]) {
+        t.view.physicalSize = Size(width, 850);
+        await t.pumpAndSettle();
+        final codes = find.byKey(const PageStorageKey('codes'));
+        final settings = find.byKey(const PageStorageKey('settings'));
+        final x = t.getCenter(codes).dx;
+        for (final forward in [true, false]) {
+          await t.tap(find.text(forward ? 'Settings' : 'Codes').last);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 95));
+          expect(t.getCenter(codes).dx, lessThan(x));
+          expect(t.getCenter(settings).dx, greaterThan(x));
+          expect(
+            t.getCenter(forward ? settings : codes).dx,
+            closeTo(x, width * .45),
+          );
+          await t.pumpAndSettle();
+          expect(t.getCenter(forward ? settings : codes).dx, closeTo(x, .1));
+        }
+      }
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('Theme preview slides back to the first tab from the left', (
+    t,
+  ) async {
+    final g = await boot(t, width: 390);
+    await g.set('slide', true);
+    await t.pumpAndSettle();
+    for (final label in ['Settings', 'Theme']) {
+      await t.tap(find.text(label).last);
+      await t.pumpAndSettle();
+    }
+    final theme = find.byType(ThemeSettings);
+    Finder preview(int index) => find.descendant(
+      of: theme,
+      matching: find.byWidgetPredicate(
+        (w) => w is GestureDetector && w.key == ValueKey(index),
+      ),
+    );
+    final x = t.getCenter(preview(0)).dx;
+    await t.tap(preview(0));
+    await t.pumpAndSettle();
+    expect(preview(1), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: theme,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.label == 'Codes',
+        ),
+      ),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 95));
+    expect(t.getCenter(preview(0)).dx, lessThan(x));
+    expect(t.getCenter(preview(1)).dx, greaterThan(x));
+    await t.pumpAndSettle();
+    expect(t.getCenter(preview(0)).dx, closeTo(x, .1));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
     'Pinned titles fade the scrolling page and keep focused controls clear',
     (t) async {
       final g = await boot(t, width: 390);
@@ -334,7 +402,7 @@ void main() {
   );
 
   testWidgets(
-    'Seconds and codes fade in place without retaining expired digits',
+    'Seconds change directly and only the expiring code fades in place',
     (t) async {
       final g = await boot(t);
       final line = find.byType(CodeLine).first;
@@ -348,27 +416,30 @@ void main() {
           .widgetList<FadeTransition>(inside(find.byType(FadeTransition)))
           .map((w) => w.opacity.value)
           .toList();
-      expect(opacity(), [1, closeTo(.5, .02)]);
+      expect(opacity(), [1]);
+      expect(inside(find.text('2')), findsOneWidget);
       await t.pump(const Duration(milliseconds: 42));
+      expect(inside(find.text('2')), findsNothing);
+      expect(inside(find.text('1')), findsOneWidget);
       await t.pump(const Duration(milliseconds: 918));
       expect(inside(find.text('1')), findsOneWidget);
       final expired = t.widget<Text>(digits).data!;
       final origin = t.getCenter(digits);
       final ring = t.getCenter(inside(find.text('1')));
       await t.pump(const Duration(milliseconds: 40));
-      expect(opacity(), everyElement(closeTo(.5, .02)));
+      expect(opacity(), [closeTo(.5, .02)]);
       expect(t.getCenter(digits), origin);
       await t.pump(const Duration(milliseconds: 42));
       expect(find.text(expired), findsNothing);
       expect(inside(find.text('30')), findsOneWidget);
       expect(inside(find.text('1')), findsNothing);
       await t.pump(const Duration(milliseconds: 40));
-      expect(opacity(), everyElement(closeTo(.5, .02)));
+      expect(opacity(), [closeTo(.5, .02)]);
       expect(t.getCenter(inside(find.text('30'))), ring);
       expect(inside(find.byType(FractionalTranslation)), findsNothing);
       expect(digits, findsOneWidget);
       await t.pump(const Duration(milliseconds: 40));
-      expect(opacity(), [1, 1]);
+      expect(opacity(), [1]);
       t.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);

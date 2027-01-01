@@ -322,10 +322,10 @@ class _ShellState extends ConsumerState<Shell> {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              _pageMotion(
-                                slide &&
-                                    !MediaQuery.disableAnimationsOf(context),
-                                KeyedSubtree(
+                              _PageMotion(
+                                slide: slide,
+                                index: tab * 2 + (themeOpen ? 1 : 0),
+                                child: KeyedSubtree(
                                   key: ValueKey((tab, themeOpen)),
                                   child: body,
                                 ),
@@ -688,11 +688,7 @@ class _ShellState extends ConsumerState<Shell> {
       () => g.copy(item),
       g.clearClipboard ? s.copied : s.manualClear,
     );
-    final tone = Color.lerp(
-      cs.primary,
-      cs.tertiary,
-      (item.title.runes.first % 7) / 7,
-    )!;
+    final badge = _serviceBadge(c, item.title, compact: compact);
     return GestureDetector(
       key: ValueKey((item.id, compact)),
       onLongPress: menu,
@@ -709,23 +705,9 @@ class _ShellState extends ConsumerState<Shell> {
           children: [
             Row(
               children: [
-                if (!compact) ...[
-                  Surface(
-                    shape: AppShape.all(14),
-                    color: tone.withValues(alpha: .12),
-                    child: SizedBox.square(
-                      dimension: 43,
-                      child: Center(
-                        child: Text(
-                          item.title.characters.first.toUpperCase(),
-                          style: AppTextStyle.title3
-                              .of(c, emphasized: true)
-                              .copyWith(color: tone),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _space,
+                if (badge != null) ...[
+                  badge,
+                  if (compact) const SizedBox(width: 6) else _space,
                 ],
                 Expanded(
                   child: Column(
@@ -772,6 +754,45 @@ class _ShellState extends ConsumerState<Shell> {
       ),
     );
   }
+}
+
+Widget? _serviceBadge(BuildContext c, String title, {required bool compact}) {
+  final cs = c.colorScheme;
+  final asset = serviceIconFor(title, dark: cs.brightness == Brightness.dark);
+  if (asset == null && compact) return null;
+  final tone = Color.lerp(
+    cs.primary,
+    cs.tertiary,
+    (title.runes.first % 7) / 7,
+  )!;
+  final size = compact ? 24.0 : 43.0;
+  return Surface(
+    shape: AppShape.all(compact ? 8 : 14),
+    color: asset == null ? tone.withValues(alpha: .12) : cs.surfaceContainerLow,
+    child: SizedBox.square(
+      dimension: size,
+      child: Center(
+        child: asset == null
+            ? Text(
+                title.characters.first.toUpperCase(),
+                style: AppTextStyle.title3
+                    .of(c, emphasized: true)
+                    .copyWith(color: tone),
+              )
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(size * .15),
+                child: Image.asset(
+                  asset,
+                  width: size * .74,
+                  height: size * .74,
+                  excludeFromSemantics: true,
+                  filterQuality: FilterQuality.high,
+                  fit: BoxFit.contain,
+                ),
+              ),
+      ),
+    ),
+  );
 }
 
 class CodeLine extends StatefulWidget {
@@ -906,7 +927,10 @@ class _CodeLineState extends State<CodeLine> {
     final now = _secondsClock.milliseconds;
     final time = now ~/ 1000, period = widget.period;
     final next = period - time % period;
-    final fade = 1000 - now % 1000 <= _digitFade.inMilliseconds;
+    final fade =
+        next == 1 &&
+        !widget.masked &&
+        1000 - now % 1000 <= _digitFade.inMilliseconds;
     if (next != seconds || fade != fading) {
       setState(() {
         fading = fade;
@@ -972,9 +996,7 @@ class _CodeLineState extends State<CodeLine> {
               fit: BoxFit.scaleDown,
               child: motion && !widget.masked
                   ? _FadingDigits(
-                      hidden:
-                          (fading && seconds == 1) ||
-                          (rollover && code == null),
+                      hidden: fading || (rollover && code == null),
                       child: digits,
                     )
                   : digits,
@@ -987,7 +1009,6 @@ class _CodeLineState extends State<CodeLine> {
           period: widget.period,
           compact: widget.compact,
           previous: motion ? previous : 0,
-          fading: motion && fading,
         ),
         if (!widget.compact) ...[
           _space,
@@ -1018,10 +1039,9 @@ class _Countdown extends StatelessWidget {
     required this.previous,
     required this.period,
     required this.compact,
-    required this.fading,
   });
   final int seconds, previous, period;
-  final bool compact, fading;
+  final bool compact;
 
   @override
   Widget build(BuildContext c) {
@@ -1054,12 +1074,9 @@ class _Countdown extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(5),
-                child: _FadingDigits(
-                  hidden: fading,
-                  child: Center(
-                    child: FittedBox(
-                      child: Text(text, style: style.copyWith(color: color)),
-                    ),
+                child: Center(
+                  child: FittedBox(
+                    child: Text(text, style: style.copyWith(color: color)),
                   ),
                 ),
               ),
@@ -1098,36 +1115,75 @@ class _Ring extends CustomPainter {
       old.progress != progress || old.color != color;
 }
 
-Widget _pageMotion(bool slide, Widget child) => ClipRect(
-  child: AnimatedSwitcher(
-    duration: Duration(milliseconds: slide ? 290 : 190),
-    switchInCurve: Curves.easeOutCubic,
-    switchOutCurve: Curves.easeInCubic,
-    layoutBuilder: (current, old) => Stack(
-      fit: StackFit.expand,
-      children: [
-        for (final item in old) IgnorePointer(child: item),
-        ?current,
-      ],
-    ),
-    transitionBuilder: slide ? _slidePage : _fadePage,
-    child: child,
-  ),
-);
+class _PageMotion extends StatefulWidget {
+  const _PageMotion({
+    required this.slide,
+    required this.index,
+    required this.child,
+  });
+  final bool slide;
+  final int index;
+  final Widget child;
+
+  @override
+  State<_PageMotion> createState() => _PageMotionState();
+}
+
+class _PageMotionState extends State<_PageMotion> {
+  bool backward = false;
+
+  @override
+  void didUpdateWidget(_PageMotion old) {
+    super.didUpdateWidget(old);
+    if (widget.index != old.index) backward = widget.index < old.index;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slide = widget.slide && !MediaQuery.disableAnimationsOf(context);
+    return ClipRect(
+      child: AnimatedSwitcher(
+        duration: Duration(milliseconds: slide ? 290 : 190),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (current, old) => Stack(
+          fit: StackFit.expand,
+          children: [
+            for (final item in old) IgnorePointer(child: item),
+            ?current,
+          ],
+        ),
+        transitionBuilder: slide
+            ? (backward ? _slideBack : _slideForward)
+            : _fadePage,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 Widget _fadePage(Widget child, Animation<double> progress) =>
     FadeTransition(opacity: progress, child: child);
-Widget _slidePage(Widget child, Animation<double> progress) => AnimatedBuilder(
-  animation: progress,
-  child: child,
-  builder: (context, page) {
-    final reverse = progress.status == AnimationStatus.reverse;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return FractionalTranslation(
-      translation: Offset((reverse != rtl ? -1 : 1) * (1 - progress.value), 0),
-      child: page,
+Widget _slideForward(Widget child, Animation<double> progress) =>
+    _slidePage(child, progress, 1);
+Widget _slideBack(Widget child, Animation<double> progress) =>
+    _slidePage(child, progress, -1);
+Widget _slidePage(Widget child, Animation<double> progress, double direction) =>
+    AnimatedBuilder(
+      animation: progress,
+      child: child,
+      builder: (context, page) {
+        final reverse = progress.status == AnimationStatus.reverse;
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        return FractionalTranslation(
+          translation: Offset(
+            (reverse != rtl ? -direction : direction) * (1 - progress.value),
+            0,
+          ),
+          child: page,
+        );
+      },
     );
-  },
-);
 
 class _SidePanel extends StatelessWidget {
   const _SidePanel({

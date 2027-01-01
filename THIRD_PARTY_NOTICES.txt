@@ -22,8 +22,13 @@ https://github.com/twofas/2fas-android/tree/38c85a4ff7990a997641e37b922b0b1e1cd8
 The WebP files are unchanged. The PNG files are compiled from the matching
 Android vector drawables logo_auth.xml, logo_google_authenticator.xml and
 logo_lastpass.xml. See LICENSE for the GNU General Public License.
+
+Service icons in assets/services/ are unmodified PNGs from the same
+2FAS Android revision (GPL-3.0). Files are named for their service
+instead of the source UUID. The _dark suffix denotes the dark variant.
+https://github.com/twofas/2fas-android/tree/38c85a4ff7990a997641e37b922b0b1e1cd893f6/parsers/src/main/assets
 Product names and logos belong to their respective owners and identify
-import sources only. Their use does not imply affiliation or endorsement.
+services and import sources. Their use does not imply affiliation or endorsement.
 
 The following is the upstream prism_ui NOTICE.
 prism_ui contains code adapted from these projects, each under its own license as stated in the file headers:

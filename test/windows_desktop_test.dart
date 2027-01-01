@@ -479,11 +479,17 @@ void main() {
         if (m.method == 'code') return '123456';
         return null;
       });
-      await t.pumpWidget(QuickView(panel()));
+      final data = panel();
+      (data['items'] as List).first['title'] = 'GitHub';
+      await t.pumpWidget(QuickView(data));
       await t.pumpAndSettle();
       expect(
         calls.map((call) => call.method),
         containsAllInOrder(['resize', 'paint']),
+      );
+      expect(
+        find.image(const AssetImage('assets/services/github.png')),
+        findsOneWidget,
       );
       expect(find.byType(CodeLine), findsNWidgets(3));
       expect(find.text('••••••'), findsNWidgets(3));

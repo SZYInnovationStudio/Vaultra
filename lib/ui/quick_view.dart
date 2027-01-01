@@ -370,6 +370,7 @@ class _QuickItemState extends State<_QuickItem> {
   Widget build(BuildContext c) {
     final cs = c.colorScheme, s = c.l, item = widget.item;
     final detail = item['detail'] as String;
+    final badge = _serviceBadge(c, item['title'] as String, compact: true);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Focus(
@@ -410,6 +411,7 @@ class _QuickItemState extends State<_QuickItem> {
                   children: [
                     Row(
                       children: [
+                        if (badge != null) ...[badge, _space],
                         Flexible(
                           child: Text(
                             item['title'] as String,

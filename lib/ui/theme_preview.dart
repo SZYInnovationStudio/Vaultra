@@ -170,9 +170,10 @@ class _PreviewState extends State<_Preview> {
                   top: 22,
                   left: 9,
                   right: 9,
-                  child: _pageMotion(
-                    widget.slide,
-                    GestureDetector(
+                  child: _PageMotion(
+                    slide: widget.slide,
+                    index: page,
+                    child: GestureDetector(
                       key: ValueKey(page),
                       onTap: () => setState(() => page = (page + 1) % 4),
                       child: SingleChildScrollView(

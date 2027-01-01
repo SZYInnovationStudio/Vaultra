@@ -1,24 +1,23 @@
-# Vaultra 1.6.1
+# Vaultra 1.6.2
 
 ## 下载 / Downloads
 
 | 文件 / File | 下载 / Download |
 | --- | --- |
-| Android | [APK](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-android.apk) |
-| Windows x64 安装版 / Installer | [EXE](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-windows-amd64-setup.exe) |
-| Windows x64 免安装版 / Portable | [ZIP](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-windows-amd64-portable.zip) |
-| 源码 / Source code | [ZIP](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/Vaultra-1.6.1-source.zip) |
-| 校验值 / Checksums | [SHA256SUMS.txt](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/SHA256SUMS.txt) |
-| 更新清单 / Update manifest | [JSON](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/vaultra-update.json) · [签名 / Signature](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.1/vaultra-update.json.sig) |
+| Android | [APK](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.2/Vaultra-1.6.2-android.apk) |
+| Windows x64 安装版 / Installer | [EXE](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.2/Vaultra-1.6.2-windows-amd64-setup.exe) |
+| Windows x64 免安装版 / Portable | [ZIP](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.2/Vaultra-1.6.2-windows-amd64-portable.zip) |
+| 源码 / Source code | [ZIP](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.2/Vaultra-1.6.2-source.zip) |
+| 校验值 / Checksums | [SHA256SUMS.txt](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.2/SHA256SUMS.txt) |
+| 更新清单 / Update manifest | [JSON](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.2/vaultra-update.json) · [签名 / Signature](https://github.com/SZYInnovationStudio/Vaultra/releases/download/v1.6.2/vaultra-update.json.sig) |
 
 ## 简体中文
 
-### 启动与界面优化
+### 验证码与标签页
 
-- Windows 启动后可以更快地切换页面。启用应用锁时，首次解锁后再加载验证码列表。开启液态玻璃时，顶栏按钮改用轻量高光，减少首次点击时的卡顿。
-- 验证码和倒计时秒数在原位快速淡出、淡入，圆环平滑缩短。旧验证码到期即移除。Windows 托盘小窗同步采用新动效，并遵循系统减少动画设置。
-- Android 浮动导航栏根据屏幕高度和底部手势区调整间距。贴边模式仍保持背景贴底。
-- 常用账户卡片自动适配窗口宽度，默认桌面窗口可以完整显示三张卡片。外部导入列表和指引页采用 11 款验证器的品牌图标，离线可用。
+- 倒计时秒数直接切换，不再每秒闪动。圆环仍平滑缩短，只有验证码在到期换码时短暂淡出、淡入。
+- 修复标签页始终向左滑动的问题。选择滑动动画后，切换到后面的标签页时页面向左滑，返回前面的标签页时向右滑。主题预览也遵循相同方向。
+- 账户列表、常用区和 Windows 托盘小窗可自动显示 GitHub、Google、微软、Steam、阿里云等 77 个服务的图标，其中 24 个提供深色版本。图标在本地匹配，已有账户无需重新添加。
 
 本次更新保留现有 TOTP 算法和备份格式。
 
@@ -34,12 +33,11 @@ Windows x64 提供安装版和免安装版。安装程序尚无 Authenticode 发
 
 ## English
 
-### Startup and interface improvements
+### Verification codes and tab navigation
 
-- Switch pages sooner after launching Vaultra on Windows. When app lock is enabled, the code list loads after the first unlock. With Liquid Glass enabled, header buttons use lightweight highlights to reduce delays on the first click.
-- Codes and countdown digits fade out and back in without moving. The countdown ring shrinks smoothly, and expired codes disappear immediately. The Windows tray popup uses the same transitions. Both views respect the system setting for reduced motion.
-- The floating navigation bar on Android adjusts to screen height and the bottom gesture area. In edge mode, its background still extends to the bottom of the screen.
-- Favorite cards adapt to the available width so all three fit in the default desktop window. The import list and guides now show locally bundled brand icons for 11 authenticators.
+- Countdown digits now change instantly without flashing every second. The ring still shrinks smoothly, and only the verification code fades briefly when it refreshes.
+- Fixed tabs always sliding left. With slide transitions enabled, pages move left when you select a later tab and right when you go back. The theme preview follows the same direction.
+- The account list, favorites and Windows tray popup now recognize 77 services, including GitHub, Google, Microsoft, Steam and Alibaba Cloud. Icons are matched offline, with dark variants for 24 services. Existing accounts pick up their icons automatically.
 
 The TOTP algorithm and backup format are unchanged.
 

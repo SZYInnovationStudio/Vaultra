@@ -18,6 +18,7 @@ import 'package:prism_ui/icons/icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'core/service_icons.dart';
 import 'core/totp.dart';
 import 'data/database.dart';
 import 'data/device.dart';
